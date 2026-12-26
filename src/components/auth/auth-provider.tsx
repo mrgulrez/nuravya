@@ -13,7 +13,7 @@ import { auth, googleProvider } from "@/lib/firebase";
 import { Capacitor } from '@capacitor/core';
 import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
 import { PushNotifications } from '@capacitor/push-notifications';
-import { apiFetch, apiPost } from "@/lib/api";
+import { apiFetch, apiPost, REVIEWER_SESSION_KEY } from "@/lib/api";
 
 interface NuravyaUser {
     id: string;
@@ -27,29 +27,28 @@ interface NuravyaUser {
     selected_character_id?: string | null;
 }
 
+/** The part of a signed-in identity the UI uses. Play reviewers have no Firebase user. */
+export type SessionUser = Pick<User, "uid" | "email" | "displayName" | "photoURL">;
+
 interface AuthContextType {
-    user: User | null;
+    user: SessionUser | null;
     nuravyaUser: NuravyaUser | null;
     loading: boolean;
     loginWithGoogle: () => Promise<void>;
     logout: () => Promise<void>;
+    startReviewerSession: (token: string) => Promise<void>;
     refreshProfile: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-    const [user, setUser] = useState<User | null>(null);
+    const [user, setUser] = useState<SessionUser | null>(null);
     const [nuravyaUser, setNuravyaUser] = useState<NuravyaUser | null>(null);
     const [loading, setLoading] = useState(true);
 
     // Sync with backend whenever Firebase user changes
-    const syncWithBackend = async (firebaseUser: User | null) => {
-        if (!firebaseUser) {
-            setNuravyaUser(null);
-            return;
-        }
-
+    const syncWithBackend = async (): Promise<NuravyaUser | null> => {
         try {
             const res = await apiFetch("/api/users/sync", {
                 method: "POST",
@@ -59,17 +58,40 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             if (res.ok) {
                 const data: NuravyaUser = await res.json();
                 setNuravyaUser(data);
-            } else {
-                console.warn("Backend user sync returned:", res.status);
+                return data;
             }
+            console.warn("Backend user sync returned:", res.status);
         } catch (err) {
             console.warn("Backend user sync failed (backend might be offline):", err);
+        }
+        return null;
+    };
+
+    /** Restore a Play reviewer from their stored token, if there is a valid one. */
+    const restoreReviewerSession = async (): Promise<boolean> => {
+        if (!sessionStorage.getItem(REVIEWER_SESSION_KEY)) return false;
+        const profile = await syncWithBackend();
+        if (!profile) return false;
+        setUser({
+            uid: profile.id,
+            email: profile.email,
+            displayName: profile.display_name,
+            photoURL: profile.photo_url,
+        });
+        return true;
+    };
+
+    const startReviewerSession = async (token: string) => {
+        sessionStorage.setItem(REVIEWER_SESSION_KEY, token);
+        if (!(await restoreReviewerSession())) {
+            sessionStorage.removeItem(REVIEWER_SESSION_KEY);
+            throw new Error("Reviewer session could not be started");
         }
     };
 
     const refreshProfile = async () => {
         if (user) {
-            await syncWithBackend(user);
+            await syncWithBackend();
         }
     };
 
@@ -93,7 +115,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
             // Handle registration (token generation)
             await PushNotifications.addListener('registration', async (token) => {
-                console.log("FCM Registration success, token:", token.value);
+                console.log("FCM registration succeeded");
                 try {
                     await apiPost("/api/notifications/fcm-token", { token: token.value });
                 } catch (e) {
@@ -125,17 +147,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, async (user) => {
-            setUser(user);
             if (user) {
-                await syncWithBackend(user);
+                sessionStorage.removeItem(REVIEWER_SESSION_KEY);
+                setUser(user);
+                await syncWithBackend();
                 await initializePushNotifications();
-            } else {
+            } else if (!(await restoreReviewerSession())) {
+                setUser(null);
                 setNuravyaUser(null);
             }
             setLoading(false);
         });
 
         return () => unsubscribe();
+        // Subscribe once; the handlers only use state setters and storage.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const loginWithGoogle = async () => {
@@ -196,6 +222,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             if (Capacitor.isNativePlatform()) {
                 await FirebaseAuthentication.signOut();
             }
+            sessionStorage.removeItem(REVIEWER_SESSION_KEY);
             await signOut(auth);
             setUser(null);
             setNuravyaUser(null);
@@ -206,7 +233,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
 
     return (
-        <AuthContext.Provider value={{ user, nuravyaUser, loading, loginWithGoogle, logout, refreshProfile }}>
+        <AuthContext.Provider value={{ user, nuravyaUser, loading, loginWithGoogle, logout, startReviewerSession, refreshProfile }}>
             {children}
         </AuthContext.Provider>
     );

@@ -5,7 +5,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Footer } from "@/components/layout/footer";
 import { useAuth } from "@/components/auth/auth-provider";
 import { useRouter, useSearchParams } from "next/navigation";
-import { apiDelete, apiGet, apiPost } from "@/lib/api";
+import { apiDelete, apiGet, apiPost, apiPut } from "@/lib/api";
+import { auth } from "@/lib/firebase";
 import {
   Mic, Lock, Volume2, Check, Loader2, Award, PartyPopper,
   User, Bell, Shield, Settings, Camera, Edit3, Save,
@@ -181,14 +182,18 @@ function SettingsContent() {
     if (!displayName.trim()) return;
     setSavingName(true);
     try {
+      // The backend copy is what emails and check-ins use
+      await apiPut("/api/users/me", { display_name: displayName.trim() });
       // Update via Firebase profile
       if (user && user.displayName !== displayName) {
         const { updateProfile } = await import("firebase/auth");
-        await updateProfile(user, { displayName });
+        if (auth.currentUser) await updateProfile(auth.currentUser, { displayName });
       }
       setNameSaved(true); setEditingName(false);
       setTimeout(() => setNameSaved(false), 2500);
-    } catch { /* silent */ }
+    } catch {
+      alert("Your name was not saved. Please try again.");
+    }
     finally { setSavingName(false); }
   };
 

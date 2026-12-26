@@ -4,6 +4,8 @@ import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { ChevronLeft, Calendar, BookOpen, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/components/auth/auth-provider";
 import { apiGet } from "@/lib/api";
 import { format } from "date-fns";
 
@@ -17,10 +19,18 @@ interface JournalEntry {
 }
 
 export default function JournalPage() {
+    const { user, loading: authLoading } = useAuth();
+    const router = useRouter();
     const [entries, setEntries] = useState<JournalEntry[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
+    // The ID token only exists once auth has finished loading
     useEffect(() => {
+        if (authLoading) return;
+        if (!user) {
+            router.push("/");
+            return;
+        }
         const fetchEntries = async () => {
             try {
                 const data = await apiGet<JournalEntry[]>("/api/journal");
@@ -32,7 +42,7 @@ export default function JournalPage() {
             }
         };
         fetchEntries();
-    }, []);
+    }, [authLoading, user, router]);
 
     const getMoodEmoji = (mood: string) => {
         const m = mood.toLowerCase();

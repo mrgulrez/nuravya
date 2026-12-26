@@ -341,11 +341,24 @@ export default function ChatPage() {
             const res = await apiFetch("/api/voice/token", {
                 method: 'POST',
                 body: JSON.stringify({
-                    user_id: USER_ID,
                     character_id: isDefaultCharacter ? undefined : selectedCharacter.id
                 })
             });
-            if (!res.ok) throw new Error("Failed to get LK token");
+            if (!res.ok) {
+                setIsCallActive(false);
+                setNoticeModal(
+                    res.status === 429
+                        ? {
+                            title: "Voice minutes used up",
+                            message: "You have used all of this month's voice minutes. You can keep chatting by text.",
+                        }
+                        : {
+                            title: "Call could not start",
+                            message: "Voice calling is temporarily unavailable. Please try again in a few minutes.",
+                        }
+                );
+                return;
+            }
             const data = await res.json();
             setLiveKitToken(data.token);
             setLiveKitUrl(data.livekit_url);
@@ -353,6 +366,10 @@ export default function ChatPage() {
         } catch (e) {
             console.error("Call connection failed:", e);
             setIsCallActive(false);
+            setNoticeModal({
+                title: "Call could not start",
+                message: "Nuravya could not connect the call. Check your connection and try again.",
+            });
         }
     };
 

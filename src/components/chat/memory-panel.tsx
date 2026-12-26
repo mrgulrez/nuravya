@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { X, Brain, Plus, Trash2, ShieldCheck, Info, Target, BookOpen, Clock, Bell, CheckCircle2, TrendingUp } from "lucide-react";
-import { apiGet, apiPost, apiFetch } from "@/lib/api";
+import { apiGet, apiPost, apiDelete } from "@/lib/api";
 import Link from "next/link";
 import { format } from "date-fns";
 
@@ -32,6 +32,7 @@ export function MemoryPanel({ isOpen, onClose }: MemoryPanelProps) {
     const [activeTab, setActiveTab] = useState<"facts" | "reminders" | "companion">("facts");
     const [newFact, setNewFact] = useState("");
     const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
 
     useEffect(() => {
         if (isOpen) {
@@ -61,34 +62,40 @@ export function MemoryPanel({ isOpen, onClose }: MemoryPanelProps) {
     const handleAddFact = async () => {
         if (!newFact.trim()) return;
         setLoading(true);
+        setError("");
         try {
-            const res = await apiPost("/api/memory-facts", { fact_text: newFact });
+            const res = await apiPost("/api/memory-facts", { fact_text: newFact.trim() });
             if (res) {
                 setNewFact("");
                 await fetchFacts();
             }
         } catch (e) {
             console.error("Add fact failed", e);
+            setError("That memory could not be saved. Please try again.");
         } finally {
             setLoading(false);
         }
     };
 
     const handleDeleteFact = async (id: string) => {
+        setError("");
         try {
-            await apiFetch(`/api/memory-facts/${id}`, { method: "DELETE" });
+            await apiDelete(`/api/memory-facts/${id}`);
             setFacts(f => f.filter(x => x.id !== id));
         } catch (e) {
             console.error("Delete fact failed", e);
+            setError("That memory was not deleted. Please try again.");
         }
     };
 
     const handleDismissReminder = async (id: string) => {
+        setError("");
         try {
-            await apiFetch(`/api/reminders/${id}`, { method: "DELETE" });
+            await apiDelete(`/api/reminders/${id}`);
             setReminders(r => r.filter(x => x.id !== id));
         } catch (e) {
             console.error("Dismiss reminder failed", e);
+            setError("That reminder was not dismissed. Please try again.");
         }
     };
 
@@ -117,6 +124,12 @@ export function MemoryPanel({ isOpen, onClose }: MemoryPanelProps) {
                             <X size={20} />
                         </button>
                     </div>
+
+                    {error && (
+                        <p role="alert" className="rounded-xl border border-red-100 bg-red-50 px-3 py-2 text-xs text-red-700">
+                            {error}
+                        </p>
+                    )}
 
                     <div className="flex bg-stone-200/50 p-1 rounded-xl">
                         <button 

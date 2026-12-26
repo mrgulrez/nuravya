@@ -1,7 +1,7 @@
 "use client";
 
 import { Footer } from "@/components/layout/footer";
-import { BookOpen, Stethoscope, LineChart, Brain } from "lucide-react";
+import { BookOpen, LifeBuoy, LineChart, Brain } from "lucide-react";
 import { PageHero } from "@/components/ui/page-hero";
 
 export default function SciencePage() {
@@ -28,18 +28,18 @@ export default function SciencePage() {
               </div>
               <div>
                 <h3 className="text-2xl font-bold font-heading text-stone-900 mb-3 flex items-center gap-3">
-                  <Stethoscope className="text-emerald-500" /> Clinician-Guided
+                  <LifeBuoy className="text-emerald-500" /> Safety Boundaries
                 </h3>
                 <p className="text-stone-600 leading-relaxed">
-                  Every archetype and conversational vector is reviewed by our board of licensed therapists. We enforce strict safety boundaries and escalation protocols for users exhibiting crisis signals.
+                  When a text message mentions suicide or self-harm, Nuravya shows crisis helplines and encourages reaching a real person. This automated check can miss things, and nobody monitors conversations. In an emergency, contact your local emergency services.
                 </p>
               </div>
               <div>
                 <h3 className="text-2xl font-bold font-heading text-stone-900 mb-3 flex items-center gap-3">
-                  <LineChart className="text-emerald-500" /> Longitudinal Processing
+                  <LineChart className="text-emerald-500" /> Patterns Over Time
                 </h3>
                 <p className="text-stone-600 leading-relaxed">
-                  Nuravya doesn't just remember facts; it tracks emotional valence over time. Our context window allows the system to identify behavioral patterns spanning months, offering insights impossible for standard AI models.
+                  Nuravya can remember details you share and summarize mood patterns over time. These summaries are automated reflections, not assessments, and you can delete them whenever you like.
                 </p>
               </div>
             </div>
@@ -47,12 +47,12 @@ export default function SciencePage() {
             <div className="bg-stone-50 rounded-3xl p-8 border border-stone-200 relative overflow-hidden h-full flex flex-col justify-center shadow-lg">
               <div className="absolute -right-20 -top-20 w-64 h-64 bg-emerald-500/10 rounded-full blur-[50px]"></div>
               <BookOpen className="w-16 h-16 text-emerald-600 mb-6" />
-              <h2 className="text-3xl font-bold font-heading text-stone-900 mb-4">Ongoing Research</h2>
+              <h2 className="text-3xl font-bold font-heading text-stone-900 mb-4">What We Have Not Proven</h2>
               <p className="text-stone-600 mb-6">
-                We are actively partnering with top universities to conduct clinical trials on AI-mediated companionship protocols and their impact on geriatric depression.
+                Nuravya has not been evaluated in clinical trials, and we do not claim that it treats or improves any condition. If you research AI companionship, we would like to hear from you.
               </p>
               <a href="mailto:research@nuravya.com" className="font-semibold text-emerald-600 hover:text-emerald-700 underline underline-offset-4 w-fit">
-                Read our whitepaper (Coming Soon) →
+                Contact us about research →
               </a>
             </div>
           </div>

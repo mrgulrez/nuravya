@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/components/auth/auth-provider";
 import { BRAND } from "@/lib/site.config";
 import { Shield, ArrowRight, Loader2 } from "lucide-react";
 
 export default function ReviewerLoginPage() {
     const router = useRouter();
+    const { startReviewerSession } = useAuth();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
@@ -29,9 +31,8 @@ export default function ReviewerLoginPage() {
                 return;
             }
             const data: { token: string } = await response.json();
-            sessionStorage.setItem("REVIEWER_SESSION", data.token);
+            await startReviewerSession(data.token);
             router.push("/chat");
-            router.refresh();
         } catch {
             setError("Reviewer access is temporarily unavailable. Please try again.");
         } finally {

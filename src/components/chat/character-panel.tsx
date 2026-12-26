@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Plus, Trash2, Zap, User, Sparkles } from "lucide-react";
-import { apiGet, apiPost, apiFetch } from "@/lib/api";
+import { apiGet, apiPost, apiDelete } from "@/lib/api";
 
 export type Character = {
     id: string;
@@ -109,11 +109,12 @@ export function CharacterPanel({
     const handleDelete = async (id: string, e: React.MouseEvent) => {
         e.stopPropagation();
         try {
-            await apiFetch(`/api/characters/${id}`, { method: "DELETE" });
+            await apiDelete(`/api/characters/${id}`);
             setCharacters(prev => prev.filter(c => c.id !== id));
             if (selectedCharacter.id === id) onSelectCharacter(NURAVYA_DEFAULT);
         } catch (e) {
             console.error("Delete failed", e);
+            alert("This character was not deleted. Please try again.");
         }
     };
 

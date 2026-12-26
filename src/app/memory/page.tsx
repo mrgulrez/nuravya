@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { Footer } from "@/components/layout/footer";
 import { useAuth } from "@/components/auth/auth-provider";
 import { useRouter } from "next/navigation";
-import { apiGet, apiFetch } from "@/lib/api";
+import { apiGet, apiDelete } from "@/lib/api";
 import {
   Brain,
   MessageSquare,
@@ -96,7 +96,7 @@ export default function MemoryPage() {
     if (!confirm("Permanently delete this conversation?")) return;
     setDeleting(convId);
     try {
-      await apiFetch(`/api/memory/conversations/${convId}`, { method: "DELETE" });
+      await apiDelete(`/api/memory/conversations/${convId}`);
       setConversations((prev) => prev.filter((c) => c.id !== convId));
       if (selectedConv === convId) {
         setSelectedConv(null);
@@ -107,22 +107,24 @@ export default function MemoryPage() {
       setStats(newStats);
     } catch (err) {
       console.warn("Failed to delete:", err);
+      alert("This conversation was not deleted. Please try again.");
     } finally {
       setDeleting(null);
     }
   };
 
   const deleteAllMemory = async () => {
-    if (!confirm("⚠️ This will permanently delete ALL your conversations and memories. This action cannot be undone. Are you sure?")) return;
+    if (!confirm("⚠️ This will permanently delete ALL your conversations, memories, journal entries and insights. Goals and reminders are kept. This action cannot be undone. Are you sure?")) return;
     setDeletingAll(true);
     try {
-      await apiFetch("/api/memory/all", { method: "DELETE" });
+      await apiDelete("/api/memory/all");
       setConversations([]);
       setMessages([]);
       setSelectedConv(null);
       setStats({ total_conversations: 0, total_messages: 0, memory_since: null, encrypted: true });
     } catch (err) {
       console.warn("Failed to delete all:", err);
+      alert("Your memories were not deleted. Please try again.");
     } finally {
       setDeletingAll(false);
     }

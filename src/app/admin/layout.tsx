@@ -17,7 +17,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         // Wait for Firebase Auth to initialize
         const unsubscribe = auth.onAuthStateChanged(async (user) => {
             if (!user) {
-                router.push("/auth")
+                router.push("/")
                 return
             }
 

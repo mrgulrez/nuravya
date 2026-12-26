@@ -4,6 +4,9 @@
 
 import { auth } from "@/lib/firebase";
 
+/** Where a Play reviewer's short-lived session token is kept. */
+export const REVIEWER_SESSION_KEY = "REVIEWER_SESSION";
+
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "https://backend.enord.in";
 
 /**
@@ -14,7 +17,7 @@ async function getAuthToken(): Promise<string | null> {
     if (!user) {
         // Play reviewers receive an expiring, server-issued session token.
         if (typeof window !== "undefined") {
-            return sessionStorage.getItem("REVIEWER_SESSION");
+            return sessionStorage.getItem(REVIEWER_SESSION_KEY);
         }
         return null;
     }

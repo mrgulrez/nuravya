@@ -13,6 +13,8 @@ import {
     Zap
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/components/auth/auth-provider";
 import { apiGet, apiPost, apiPut, apiDelete } from "@/lib/api";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
@@ -28,6 +30,8 @@ interface Goal {
 }
 
 export default function GoalsPage() {
+    const { user, loading: authLoading } = useAuth();
+    const router = useRouter();
     const [goals, setGoals] = useState<Goal[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [showNewGoal, setShowNewGoal] = useState(false);
@@ -39,9 +43,12 @@ export default function GoalsPage() {
         target_date: ""
     });
 
+    // The ID token only exists once auth has finished loading
     useEffect(() => {
-        fetchGoals();
-    }, []);
+        if (authLoading) return;
+        if (user) fetchGoals();
+        else router.push("/");
+    }, [authLoading, user, router]);
 
     const fetchGoals = async () => {
         try {
