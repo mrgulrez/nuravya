@@ -71,7 +71,7 @@ export function Navbar() {
         >
             <div className="container mx-auto flex h-20 items-center justify-between px-6">
                 <Link href="/" className="flex items-center gap-3 group">
-                    <div className="relative">
+                    <div className="relative shrink-0">
                         <Image
                             src="/images/NuravyaLogo.svg"
                             alt="Nuravya AI Logo"
@@ -81,8 +81,8 @@ export function Navbar() {
                             priority
                         />
                     </div>
-                    <div className="flex flex-col">
-                        <span className={cn("text-2xl font-bold font-heading tracking-tight leading-none transition-colors duration-300", "text-stone-900")}>
+                    <div className="hidden flex-col lg:flex">
+                        <span className={cn("text-xl lg:text-2xl font-bold font-heading tracking-tight leading-none transition-colors duration-300", "text-stone-900")}>
                             Nuravya
                         </span>
                     </div>
@@ -97,7 +97,7 @@ export function Navbar() {
                                 key={link.href}
                                 href={link.href}
                                 className={cn(
-                                    "relative flex items-center gap-1.5 px-4 py-2 text-sm font-medium transition-colors duration-200 after:absolute after:inset-x-4 after:-bottom-[1.3rem] after:h-0.5 after:origin-left after:bg-ember after:transition-transform after:duration-300",
+                                    "relative flex items-center gap-1.5 whitespace-nowrap px-2 py-2 text-sm font-medium lg:px-4 transition-colors duration-200 after:absolute after:inset-x-2 lg:after:inset-x-4 after:-bottom-[1.3rem] after:h-0.5 after:origin-left after:bg-ember after:transition-transform after:duration-300",
                                     isActive
                                         ? "font-semibold text-stone-950 after:scale-x-100"
                                         : "text-stone-600 hover:text-stone-950 after:scale-x-0 hover:after:scale-x-100"

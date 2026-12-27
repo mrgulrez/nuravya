@@ -1,5 +1,6 @@
 import Image from "next/image"
 import { Heading } from "@/components/landing/ui/heading"
+import { FullPhoto } from "@/components/site/full-photo"
 import { Block, PublicPage } from "@/components/site/public-page"
 import { BRAND } from "@/lib/site.config"
 
@@ -17,15 +18,15 @@ export default function AboutPage() {
             description="Not analyzed, not pitched to, not optimized. Just heard."
             invitation="Tell it about your day."
         >
+            <FullPhoto
+                src="/images/city/mumbai-night.jpg"
+                alt="Mumbai at night from above, its streets and windows lit"
+                title="The hour when everyone you could call is asleep."
+                text="Most AI is built to make you faster. We wondered what it could do for the other part of the day: the drive home, or the night before something big."
+            />
+
             <Block>
-                <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
-                <div className="space-y-7 text-xl leading-relaxed">
-                    <p>Most AI is built to make you faster. It writes the email, fixes the code and clears the list.</p>
-                    <p>We wondered what the same technology could do for the other part of the day. The drive home. The night before something big. The hour when everyone you could call is asleep.</p>
-                    <p>What if it remembered your dog&apos;s name, asked how the presentation went, and had time to hear the answer? That became Nuravya.</p>
-                </div>
-                <Image src="/images/city/mumbai-night.jpg" alt="Mumbai at night from above, its streets and windows lit" width={2200} height={1467} sizes="(min-width: 1024px) 50vw, 100vw" className="aspect-[4/3] w-full rounded-3xl object-cover" />
-                </div>
+                <p className="max-w-[34ch] text-2xl font-medium leading-snug md:text-4xl md:leading-snug">What if it remembered your dog&apos;s name, asked how the presentation went, and had time to hear the answer? That became Nuravya.</p>
             </Block>
 
             <Block className="bg-[#DCE6F8]">

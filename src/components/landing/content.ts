@@ -131,8 +131,8 @@ export type DeviceViewCopy = { id: "front" | "back" | "charging"; label: string;
 /** The wearable is not on sale. Keep the status line until it is. */
 export const WEARABLE = {
     title: "Soon, you can wear it.",
-    description: "We're designing a small pendant that listens through your day, so you don't have to stop and write things down. When you want to talk, your companion already knows what happened.",
-    status: "In development. The design below is a concept and may change. There is no release date yet.",
+    description: "We're designing a small pendant that listens through your day. When you want to talk, your companion already knows what happened.",
+    status: "In development. The design shown here is a concept and may change. There is no release date yet.",
     views: [
         {
             id: "front", label: "Front", title: "Small enough to forget you're wearing it",
@@ -163,10 +163,18 @@ export const WEARABLE = {
         },
     ] satisfies readonly DeviceViewCopy[],
     photos: {
-        caption: "Computer renderings of the concept, shown at its planned size next to a phone.",
-        desk: "The pendant on an oak desk beside a phone showing a Nuravya chat, a leather notebook and a teacup",
-        night: "The pendant on its charging pad on a bedside table in the evening, next to a phone on a Nuravya call",
-        close: "The pendant leaning against a leather notebook, its amber light on",
+        caption: "Images of the pendant are computer renderings of the concept.",
+        desk: { alt: "The pendant on an oak desk beside a phone showing a Nuravya chat, a leather notebook and a teacup" },
+        night: {
+            alt: "The pendant on its charging pad on a bedside table in the evening, next to a phone on a Nuravya call",
+            title: "Charges while you sleep.",
+            text: "Lay it on the pad beside your phone. No port, no pins, nothing to line up.",
+        },
+        close: {
+            alt: "The pendant leaning against a leather notebook, its amber light on",
+            title: "You can see when it's listening.",
+            text: "The amber light is on whenever the microphones are. Slide the switch and both go off.",
+        },
     },
     form: {
         label: "Hear about it first",
