@@ -1,3 +1,5 @@
+import type { Companion } from "./companions"
+
 /** Carries the character a visitor builds on the landing page into the app's create form. */
 const KEY = "nuravya:character-draft"
 
@@ -15,6 +17,12 @@ const PERSONALITIES: Record<string, { description: string; prompt: string }> = {
 
 export function saveCharacterDraft(draft: CharacterDraft) {
     try { sessionStorage.setItem(KEY, JSON.stringify(draft)) } catch { /* Storage can be blocked; the form just starts empty. */ }
+}
+
+/** Takes a ready-made companion to the chat, with something to say to them if there is one. */
+export function saveCompanionDraft({ name, manner, prompt, voice }: Companion, starter?: string) {
+    saveCharacterDraft({ name, previewSrc: voice.src, description: manner, prompt })
+    if (starter) saveStarter(starter)
 }
 
 export function hasCharacterDraft(): boolean {

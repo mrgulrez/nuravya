@@ -15,7 +15,7 @@ type PublicPageProps = {
     /** The closing invitation. Leave out where it would interrupt, such as legal pages. */
     invitation?: string
     invitationAction?: { label: string; href: string }
-    children: React.ReactNode
+    children?: React.ReactNode
 }
 
 export function PublicPage({ title = "", description = "", heroActions, hero, invitation, invitationAction = { label: "Start a free chat", href: "/chat" }, children }: PublicPageProps) {

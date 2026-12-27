@@ -8,8 +8,8 @@ import { CallPhone } from "@/components/landing/phone/call-phone"
 import { Container } from "@/components/landing/ui/container"
 import { Heading } from "@/components/landing/ui/heading"
 import { Button } from "@/components/ui/button"
-import { saveCharacterDraft, saveStarter } from "@/lib/character-draft"
-import type { Companion } from "@/lib/companions"
+import { saveCompanionDraft } from "@/lib/character-draft"
+import { COMPANIONS, OPENERS, type Companion } from "@/lib/companions"
 
 export function CompanionProfile({ companion }: { companion: Companion }) {
     const router = useRouter()
@@ -18,8 +18,7 @@ export function CompanionProfile({ companion }: { companion: Companion }) {
     const Icon = isPlaying ? Pause : Play
 
     const add = (starter?: string) => {
-        saveCharacterDraft({ name: companion.name, previewSrc: companion.voice.src, description: companion.manner, prompt: companion.prompt })
-        if (starter) saveStarter(starter)
+        saveCompanionDraft(companion, starter)
         router.push("/chat")
     }
 
@@ -47,6 +46,21 @@ export function CompanionProfile({ companion }: { companion: Companion }) {
                 </Container>
             </section>
 
+            <section className="bg-day py-20 md:py-28">
+                <Container>
+                    <Heading className="max-w-[16ch]">How {companion.name} answers.</Heading>
+                    <p className="mt-4 max-w-[46ch] text-lg leading-relaxed text-night/80">Written examples. In a real chat, each reply is made for you and will differ.</p>
+                    <ul className="mt-12 grid gap-x-10 gap-y-12 lg:grid-cols-3">
+                        {OPENERS.map((opener) => (
+                            <li key={opener.id} className="flex flex-col gap-3 text-lg leading-snug">
+                                <p className="max-w-[30ch] self-end rounded-3xl rounded-br-md bg-night px-5 py-3.5 text-white"><span className="sr-only">You: </span>{opener.text}</p>
+                                <p style={{ background: companion.color }} className="max-w-[30ch] self-start rounded-3xl rounded-bl-md px-5 py-3.5"><span className="sr-only">{companion.name}: </span>{companion.replies[opener.id]}</p>
+                            </li>
+                        ))}
+                    </ul>
+                </Container>
+            </section>
+
             <section className="bg-white py-20 md:py-28">
                 <Container className="grid gap-16 lg:grid-cols-2 lg:gap-24">
                     <div>
@@ -67,6 +81,21 @@ export function CompanionProfile({ companion }: { companion: Companion }) {
                     </dl>
                 </Container>
             </section>
+
+            <nav aria-label="Other companions" className="bg-day py-16 md:py-20">
+                <Container>
+                    <h2 className="text-xl font-semibold">Not quite right? Meet someone else.</h2>
+                    <ul className="mt-6 flex flex-wrap gap-3">
+                        {COMPANIONS.filter(({ id }) => id !== companion.id).map((other) => (
+                            <li key={other.id}>
+                                <Link href={`/discover/${other.id}`} className="flex min-h-12 items-center gap-3 rounded-full bg-white py-1.5 pl-1.5 pr-5 font-semibold transition-colors hover:bg-[#DCE6F8]">
+                                    <span aria-hidden="true" style={{ background: other.color }} className="grid size-9 place-items-center rounded-full">{other.name[0]}</span>{other.name}
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                </Container>
+            </nav>
         </main>
     )
 }
