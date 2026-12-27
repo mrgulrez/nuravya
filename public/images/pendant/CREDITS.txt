@@ -1,0 +1,2 @@
+Renderings of the Nuravya pendant concept, made from src/components/landing/device/device-parts.ts.
+Props, wood and room lighting are from Poly Haven (https://polyhaven.com), CC0: no credit required.

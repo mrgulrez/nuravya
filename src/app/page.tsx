@@ -1,27 +1,39 @@
+import type { Metadata } from "next";
+import { landingFont } from "@/components/landing/font";
+import "@/components/landing/landing.css";
+import { Characters } from "@/components/landing/sections/characters";
+import { Closing } from "@/components/landing/sections/closing";
+import { Hero } from "@/components/landing/sections/hero";
+import { Manifesto } from "@/components/landing/sections/manifesto";
+import { Memory } from "@/components/landing/sections/memory";
+import { Moments } from "@/components/landing/sections/moments";
+import { Plans } from "@/components/landing/sections/plans";
+import { Privacy } from "@/components/landing/sections/privacy";
+import { Questions } from "@/components/landing/sections/questions";
+import { Studio } from "@/components/landing/sections/studio";
+import { Wearable } from "@/components/landing/sections/wearable";
 import { Footer } from "@/components/layout/footer";
-import { Hero } from "@/components/sections/hero";
-import { Problem } from "@/components/sections/problem";
-import { Solution } from "@/components/sections/solution";
-import { UseCases } from "@/components/sections/use-cases";
-import { Trust } from "@/components/sections/trust";
-import { Pricing } from "@/components/sections/pricing";
-import { Testimonials } from "@/components/sections/testimonials";
-import { Waitlist } from "@/components/sections/waitlist";
-import { FAQ } from "@/components/sections/faq";
+import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-[#F7F1DC] flex flex-col font-sans">
-      <Hero />
-      <Problem />
-      <Solution />
-      <UseCases />
-      <Trust />
-      <Pricing />
-      <Testimonials />
-      <Waitlist />
-      <FAQ />
+    <>
+      <main className={cn(landingFont.variable, "landing")}>
+        <Hero />
+        <Manifesto />
+        <Memory />
+        <Characters />
+        <Studio />
+        <Moments />
+        <Wearable />
+        <Privacy />
+        <Plans />
+        <Questions />
+        <Closing />
+      </main>
       <Footer />
-    </main>
+    </>
   );
 }

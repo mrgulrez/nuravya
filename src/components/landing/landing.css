@@ -1,0 +1,99 @@
+/* Landing page only: type and the few motions CSS can own. */
+
+.landing {
+  font-family: var(--font-landing), system-ui, sans-serif;
+  background: var(--color-day);
+  color: var(--color-night);
+  overflow-x: clip;
+}
+
+/* Stand-ins for the 3D scene while it loads, or where WebGL is unavailable. */
+.scene-canvas { opacity: 0; transition: opacity 900ms ease; }
+.scene-canvas[data-ready="true"] { opacity: 1; }
+
+.memory-space { perspective: 1100px; }
+.memory-stack {
+  display: grid;
+  gap: 1rem;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(7deg + var(--tilt-x, 0deg))) rotateY(calc(-17deg + var(--tilt-y, 0deg)));
+  transition: transform 500ms var(--ease-out-expo);
+}
+.memory-card {
+  border-radius: 1.5rem;
+  padding: 1.6rem 1.75rem;
+  font-size: 1.1875rem;
+  font-weight: 560;
+  line-height: 1.35;
+  color: #FFFFFF;
+  background: linear-gradient(160deg, #2C4A92, var(--color-night) 70%);
+  box-shadow: 0 34px 50px -28px rgb(15 29 71 / 0.6);
+  transform: translate3d(calc(var(--index) * 0.5rem), 0, calc(var(--index) * 14px));
+  transition: transform 900ms var(--ease-out-expo), opacity 500ms ease;
+}
+.memory-card[data-saved="false"] { opacity: 0; transform: translate3d(5rem, 3rem, -520px) rotateY(38deg); }
+.memory-card[data-recalled="true"] {
+  color: var(--color-night);
+  background: linear-gradient(160deg, #FFD08A, var(--color-glow) 70%);
+  transform: translate3d(-1.25rem, 0.25rem, 90px);
+}
+
+/* On small screens the cards follow the story, so everything is already saved. */
+@media (max-width: 1023px) {
+  .memory-stack { transform: rotateX(6deg) rotateY(-7deg); }
+  .memory-card, .memory-card[data-saved="false"], .memory-card[data-recalled="true"] { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .moment-lines > li { animation: moment-line 450ms var(--ease-out-expo) both; }
+  .moment-lines > li:nth-child(2) { animation-delay: 350ms; }
+}
+@keyframes moment-line { from { opacity: 0; transform: translateY(0.75rem); } }
+
+.studio {
+  background:
+    radial-gradient(50rem 40rem at 76% 46%, #1D2F6E 0%, transparent 70%),
+    linear-gradient(#0B1638, var(--color-abyss));
+}
+
+.wearable { background: #E6E9EF; }
+/* The cord leaves the picture softly. */
+.device-stage { mask-image: linear-gradient(transparent, #000 16%); }
+
+.character-space {
+  position: relative;
+  height: 25rem;
+  /* No preserve-3d here: it would put the side cards behind this box and block their clicks. */
+  perspective: 1200px;
+}
+.character-card {
+  position: absolute;
+  inset: 0;
+  z-index: calc(10 - var(--distance));
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: min(17rem, 72%);
+  height: 23rem;
+  margin: auto;
+  padding: 1.75rem;
+  text-align: left;
+  border-radius: 1.75rem;
+  color: var(--color-night);
+  box-shadow: 0 40px 60px -34px rgb(15 29 71 / 0.55);
+  transform:
+    translateX(calc(var(--offset) * 60%))
+    translateZ(calc(var(--distance) * -150px))
+    rotateY(calc(var(--offset) * -24deg));
+  transition: transform 800ms var(--ease-out-expo);
+  cursor: pointer;
+}
+/* Each character has its own colour. */
+.character-card[data-character="aria"] { background: #FFD9A8; }
+.character-card[data-character="nova"] { background: #FF9A5C; }
+.character-card[data-character="sage"] { background: #B9CDF6; }
+
+@media (max-width: 767px) {
+  .character-space { height: 21rem; }
+  .character-card { width: 13.5rem; height: 19rem; transform: translateX(calc(var(--offset) * 34%)) translateZ(calc(var(--distance) * -130px)) rotateY(calc(var(--offset) * -20deg)); }
+}

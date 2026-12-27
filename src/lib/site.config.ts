@@ -20,85 +20,61 @@ export const BRAND = {
     launchPhase: "Early Access" as const,
 } as const
 
-export const PRODUCT_STATS = [
-    { value: "Voice", label: "Talk or type" },
-    { value: "Memory", label: "Account-scoped context" },
-    { value: "Private", label: "No public-feed sharing" },
-    { value: "Daily", label: "Check-ins and goals" },
-] as const
+export type PlanId = "free" | "core" | "pro"
 
-export const PLANS = [
+export type Plan = {
+    id: PlanId
+    name: string
+    shortName: string
+    /** In rupees, as charged at checkout. Keep in step with RAZORPAY_PLANS in the API. */
+    price: number
+    priceLabel: string
+    description: string
+    /** Limits the API enforces. Keep in step with PLAN_LIMITS. */
+    textMessages: number
+    voiceMinutes: number
+    /** Call time the way people say it. */
+    talkTime: string
+    /** What this plan adds. Only list what the app really switches on. */
+    features: readonly string[]
+    highlight: boolean
+    cta: { label: string; href: string }
+}
+
+export const PLANS: readonly Plan[] = [
     {
-        id: "free" as const,
-        name: "Free",
-        price: 0,
-        priceLabel: "$0",
-        period: "/mo",
-        badge: null,
+        id: "free", name: "Free", shortName: "Free",
+        price: 0, priceLabel: "₹0",
+        description: "Get to know each other by text.",
+        textMessages: 100, voiceMinutes: 0, talkTime: "Text only",
+        features: ["2 voices for reading replies aloud"],
         highlight: false,
-        description: "Start exploring the companion experience. No credit card required.",
-        features: [
-            "Text conversations",
-            "30-day conversation memory",
-            "Default companion persona",
-            "Basic emotional check-ins",
-        ],
-        limits: {
-            voiceMinutes: 0,
-            memoryDays: 30,
-            characters: 1,
-        },
-        cta: { label: "Get Started Free", href: "/chat" },
+        cta: { label: "Start a free chat", href: "/chat" },
     },
     {
-        id: "core" as const,
-        name: "Nuravya Core",
-        price: 24,
-        priceLabel: "$24",
-        period: "/mo",
-        badge: "Most Popular",
+        id: "core", name: "Nuravya Core", shortName: "Core",
+        price: 2400, priceLabel: "₹2,400",
+        description: "Call when typing isn't enough.",
+        textMessages: 2000, voiceMinutes: 300, talkTime: "5 hours",
+        features: ["Mood insights from your conversations", "5 ready-made voices", "Your own voice, made from a short clip"],
         highlight: true,
-        description: "For users who want voice conversations and deeper continuity.",
-        features: [
-            "Everything in Free",
-            "300 voice minutes per month",
-            "Real-time voice calling where supported",
-            "Expanded companion voices",
-            "Longer memory retention",
-            "Mood and conversation insights",
-        ],
-        limits: {
-            voiceMinutes: 300,
-            memoryDays: Infinity,
-            characters: 1,
-        },
-        cta: { label: "Start Core", href: "/chat?plan=core" },
+        cta: { label: "Choose Core", href: "/pricing" },
     },
     {
-        id: "pro" as const,
-        name: "Nuravya Pro",
-        price: 59,
-        priceLabel: "$59",
-        period: "/mo",
-        badge: "Power Users",
+        id: "pro", name: "Nuravya Pro", shortName: "Pro",
+        price: 5900, priceLabel: "₹5,900",
+        description: "For talking most days of the week.",
+        textMessages: 5000, voiceMinutes: 700, talkTime: "11 hours 40 minutes",
+        features: ["Everything in Core", "All 6 ready-made voices"],
         highlight: false,
-        description: "For people who want more voice time, more personas, and early feature access.",
-        features: [
-            "Everything in Core",
-            "700 voice minutes per month",
-            "Multiple companion personalities",
-            "Priority access to new voice and memory features",
-            "Advanced personalization controls",
-            "Early access to product experiments",
-        ],
-        limits: {
-            voiceMinutes: 700,
-            memoryDays: Infinity,
-            characters: 5,
-        },
-        cta: { label: "Start Pro", href: "/chat?plan=pro" },
+        cta: { label: "Choose Pro", href: "/pricing" },
     },
 ]
+
+/** The same on every plan, so the cards only have to show what differs. */
+export const EVERY_PLAN = ["Memory you can see and delete", "All eight companions, or your own", "Goals and reminders", "A private journal"] as const
+
+export const findPlan = (id: string | undefined): Plan => PLANS.find((plan) => plan.id === id) ?? PLANS[0]
 
 export const FEATURES = [
     {
@@ -157,62 +133,33 @@ export const FEATURES = [
     },
 ] as const
 
-export const TRUST_POINTS = [
-    {
-        icon: "Cpu",
-        title: "Memory-aware AI",
-        description: "Designed around conversation context, voice state, and safety boundaries for more natural continuity.",
-    },
-    {
-        icon: "ShieldCheck",
-        title: "Privacy First",
-        description: "We do not sell personal conversations, and sensitive product claims stay plain and verifiable.",
-    },
-    {
-        icon: "Lock",
-        title: "User-Owned Memory",
-        description: "Conversation history should stay inspectable, exportable, and deletable as the product matures.",
-    },
-    {
-        icon: "Database",
-        title: "Secure Cloud Foundation",
-        description: "Built with authenticated APIs, user-scoped data boundaries, encrypted transport, and service monitoring.",
-    },
-] as const
-
 export const FAQ_ITEMS = [
     {
-        q: "Is Nuravya a therapy app?",
-        a: "No. Nuravya is an AI companion designed for everyday conversation, emotional support, and reflection. It is not a substitute for professional mental health care.",
+        q: "Is Nuravya a therapist?",
+        a: "No. Nuravya is an AI companion for everyday conversation and reflection. It can't diagnose or treat anything, and nobody monitors your conversations. In an emergency, contact your local emergency services.",
     },
     {
-        q: "Is my data private?",
-        a: "Conversations are scoped to your account and protected in transit. We do not sell personal conversations, and memory controls should let you inspect or delete stored context.",
+        q: "Who can see what I say?",
+        a: "Your conversations are tied to your signed-in account and encrypted before they are stored. Service providers process messages and audio so Nuravya can reply. We don't sell your conversations. The privacy policy explains the details.",
     },
     {
-        q: "Can Nuravya remember things between sessions?",
-        a: "Yes. Nuravya can maintain useful context from prior conversations so future sessions feel more continuous.",
+        q: "Can I delete what it remembers?",
+        a: "Yes. You can remove a single memory, delete a conversation, or erase everything from your account.",
     },
     {
         q: "What are voice minutes?",
-        a: "Voice minutes count the duration of real-time voice calls. Free users can start with text, Core includes 300 minutes per month, and Pro includes 700 minutes per month.",
+        a: "They count the time you spend on live voice calls. Core includes 300 minutes a month and Pro includes 700. The free plan is text only.",
     },
     {
-        q: "Can I cancel at any time?",
-        a: "Yes. Plans should stay flexible with no lock-in.",
+        q: "Which devices does it work on?",
+        a: "You can use Nuravya in a modern browser on your phone or computer.",
     },
     {
-        q: "Does Nuravya work on Android?",
-        a: "Yes. Nuravya is built for the web and Android support is included through the mobile app shell.",
+        q: "Can I buy the wearable?",
+        a: "Not yet. It is in development and there is no release date. Leave your email in the wearable section and we'll tell you when there is news.",
+    },
+    {
+        q: "Can I cancel a paid plan?",
+        a: "Yes. Plans are billed monthly with no lock-in.",
     },
 ] as const
-
-export const EARLY_ACCESS = {
-    badge: "Now in Early Access",
-    headline: "Be among the first to experience Nuravya",
-    subline: "We are rolling out access gradually so every user gets a stable, personal experience.",
-    cta: {
-        primary: { label: "Start for Free", href: "/chat" },
-        secondary: { label: "See how it works", href: "#features" },
-    },
-} as const

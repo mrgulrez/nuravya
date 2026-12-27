@@ -114,7 +114,7 @@ export function MemoryPanel({ isOpen, onClose }: MemoryPanelProps) {
                             </div>
                             <div className="py-1">
                                 <h2 className="font-bold text-stone-800 leading-tight">Assistant Hub</h2>
-                                <p className="text-[10px] text-stone-500 font-medium uppercase tracking-wider">Memory & Agentic Features</p>
+                                <p className="text-sm text-stone-500 font-medium">Memory & Agentic Features</p>
                             </div>
                         </div>
                         <button 
@@ -177,7 +177,7 @@ export function MemoryPanel({ isOpen, onClose }: MemoryPanelProps) {
                                     <button
                                         onClick={handleAddFact}
                                         disabled={loading}
-                                        className="p-2 bg-amber-400 text-white rounded-xl hover:bg-amber-500 transition-colors disabled:opacity-50"
+                                        className="p-2 bg-amber-400 text-white rounded-xl hover:bg-night transition-colors disabled:opacity-50"
                                     >
                                         <Plus size={20} />
                                     </button>
@@ -185,7 +185,7 @@ export function MemoryPanel({ isOpen, onClose }: MemoryPanelProps) {
                             </div>
 
                             <div className="space-y-3">
-                                <h3 className="text-[10px] font-bold text-stone-400 uppercase tracking-widest ml-1">Current Knowledge</h3>
+                                <h3 className="text-sm font-bold text-stone-400 ml-1">Current Knowledge</h3>
                                 {facts.length === 0 ? (
                                     <div className="text-center py-12 px-4 border-2 border-dashed border-stone-100 rounded-3xl">
                                         <p className="text-sm text-stone-400 font-medium">No facts pinned yet.<br />I'll learn from our chats.</p>
@@ -211,7 +211,7 @@ export function MemoryPanel({ isOpen, onClose }: MemoryPanelProps) {
 
                     {activeTab === "reminders" && (
                         <div className="space-y-4">
-                            <h3 className="text-[10px] font-bold text-stone-400 uppercase tracking-widest ml-1">Active Reminders</h3>
+                            <h3 className="text-sm font-bold text-stone-400 ml-1">Active Reminders</h3>
                             {reminders.length === 0 ? (
                                 <div className="text-center py-20 bg-stone-50/50 rounded-3xl border border-stone-100">
                                     <Bell className="mx-auto text-stone-300 mb-3" size={32} />
@@ -223,7 +223,7 @@ export function MemoryPanel({ isOpen, onClose }: MemoryPanelProps) {
                                         <div key={reminder.id} className="p-4 bg-white border border-stone-100 rounded-2xl shadow-sm flex items-start justify-between gap-3">
                                             <div className="flex-1">
                                                 <h4 className="text-sm font-bold text-stone-800 mb-1">{reminder.title}</h4>
-                                                <div className="flex items-center gap-1.5 text-[10px] font-bold text-amber-600 uppercase tracking-wider">
+                                                <div className="flex items-center gap-1.5 text-sm font-bold text-amber-600">
                                                     <Clock size={12} />
                                                     {format(new Date(reminder.remind_at), "MMM d, h:mm a")}
                                                 </div>
@@ -240,7 +240,7 @@ export function MemoryPanel({ isOpen, onClose }: MemoryPanelProps) {
 
                     {activeTab === "companion" && (
                         <div className="space-y-4">
-                            <h3 className="text-[10px] font-bold text-stone-400 uppercase tracking-widest ml-1">Companion Features</h3>
+                            <h3 className="text-sm font-bold text-stone-400 ml-1">Companion Features</h3>
                             
                             <Link href="/journal" onClick={onClose} className="block group">
                                 <div className="p-5 bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-100 rounded-3xl group-hover:shadow-md transition-all">
@@ -256,7 +256,7 @@ export function MemoryPanel({ isOpen, onClose }: MemoryPanelProps) {
                             </Link>
 
                             <Link href="/goals" onClick={onClose} className="block group">
-                                <div className="p-5 bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100 rounded-3xl group-hover:shadow-md transition-all">
+                                <div className="p-5 bg-stone-50 rounded-3xl group-hover:shadow-md transition-all">
                                     <div className="flex items-center justify-between mb-2">
                                         <div className="w-10 h-10 bg-white rounded-2xl flex items-center justify-center text-blue-500 shadow-sm">
                                             <Target size={20} />
@@ -275,7 +275,7 @@ export function MemoryPanel({ isOpen, onClose }: MemoryPanelProps) {
                                     </div>
                                     <div>
                                         <h4 className="font-bold text-stone-800 text-sm">Life Insights</h4>
-                                        <p className="text-[10px] text-stone-500 font-bold uppercase tracking-widest">SOON</p>
+                                        <p className="text-sm text-stone-500 font-bold">SOON</p>
                                     </div>
                                 </div>
                             </div>

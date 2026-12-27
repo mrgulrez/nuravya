@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import {
     Send,
-    ChevronLeft,
+    ChevronLeft, PanelLeft,
     PhoneCall,
     Mic,
     MicOff,
@@ -31,13 +31,19 @@ import { MemoryPanel } from "@/components/chat/memory-panel";
 import { CallInterface } from "@/components/chat/call-interface";
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { CHAT_SUGGESTIONS, RingingSession, SESSION_ID, type ChatMessage as Message } from "@/components/chat/chat-core";
+import { Button } from "@/components/ui/button";
+import { ConversationSidebar } from "@/components/chat/conversation-sidebar";
+import { hasCharacterDraft, takeStarter } from "@/lib/character-draft";
+import { CHAT_SUGGESTIONS, RingingSession, newSessionId, type ChatMessage as Message } from "@/components/chat/chat-core";
 
 export default function ChatPage() {
-    const { user, nuravyaUser } = useAuth();
+    const { user, nuravyaUser, loading: authLoading, loginWithGoogle } = useAuth();
+    const signedOut = !authLoading && !user;
     const router = useRouter();
     const [messages, setMessages] = useState<Message[]>([]);
     const [inputValue, setInputValue] = useState("");
+    const [sessionId, setSessionId] = useState(newSessionId);
+    const [sidebarOpen, setSidebarOpen] = useState(true);
     const [isTyping, setIsTyping] = useState(false);
 
     const [isCallActive, setIsCallActive] = useState(false);
@@ -96,6 +102,22 @@ export default function ChatPage() {
     } | null>(null);
     const [briefingDismissed, setBriefingDismissed] = useState(false);
 
+    // A conversation starter picked on a companion's page
+    useEffect(() => {
+        const starter = takeStarter();
+        if (starter) setInputValue(starter);
+    }, []);
+
+    const openConversation = (session: string, history: Message[]) => {
+        setSessionId(session);
+        setMessages(history);
+    };
+
+    // Arriving from the landing page's character studio, or a companion's page
+    useEffect(() => {
+        if (user && hasCharacterDraft()) setShowCharPanel(true);
+    }, [user]);
+
     // Fetch daily briefing on mount
     useEffect(() => {
         if (!user) return;
@@ -125,8 +147,16 @@ export default function ChatPage() {
     useEffect(() => { scrollToBottom(); }, [messages, isTyping, scrollToBottom]);
 
     // ─── Text Chat ──────────────────────────────────────────────
+    const signIn = async () => {
+        try {
+            await loginWithGoogle();
+        } catch { /* loginWithGoogle already tells the person what went wrong */ }
+    };
+
     const handleSend = async () => {
-        if (!inputValue.trim() || isTyping) return;
+        if (!inputValue.trim() || isTyping || authLoading) return;
+        // Keep what they wrote, so nothing is lost while they sign in
+        if (!user) return void signIn();
 
         const userMsg: Message = {
             id: Date.now().toString(),
@@ -142,7 +172,7 @@ export default function ChatPage() {
         try {
             const chatPayload: Record<string, unknown> = {
                 message: userMsg.text,
-                session_id: SESSION_ID,
+                session_id: sessionId,
                 user_id: USER_ID,
                 is_uncapped: isUncapped || selectedCharacter.is_uncapped,
             };
@@ -304,6 +334,7 @@ export default function ChatPage() {
 
     // ─── Call Feature ───────────────────────────────────────────
     const startCall = async () => {
+        if (!user) return void signIn();
         if (!hasCore) {
             setShowUpgradeModal(true);
             return;
@@ -387,9 +418,19 @@ export default function ChatPage() {
     };
 
     return (
-        <div className="fixed inset-0 z-[100] bg-[#FAFAFA] flex flex-col font-sans overflow-hidden">
-            <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-amber-400/10 blur-[100px] rounded-full pointer-events-none" />
-            <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-rose-400/5 blur-[120px] rounded-full pointer-events-none" />
+        <>
+        {user && sidebarOpen && (
+            <ConversationSidebar
+                currentSession={sessionId}
+                busy={isTyping}
+                onOpen={openConversation}
+                onNew={() => openConversation(newSessionId(), [])}
+                onClose={() => setSidebarOpen(false)}
+            />
+        )}
+        <div className={cn("fixed inset-0 z-[100] bg-day flex flex-col font-sans overflow-hidden", user && sidebarOpen && "lg:left-72")}>
+            <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-glow/15 blur-[100px] rounded-full pointer-events-none" />
+            <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-hour/10 blur-[120px] rounded-full pointer-events-none" />
 
             {/* ─── Character Panel ─────────────────────────────────────────────── */}
             <CharacterPanel
@@ -423,7 +464,7 @@ export default function ChatPage() {
                             video={false}
                             className="w-full h-full flex flex-col items-center justify-between"
                         >
-                            <CallInterface onEndCall={endCall} onNotice={setNoticeModal} />
+                            <CallInterface characterName={isDefaultCharacter ? undefined : selectedCharacter.name} onEndCall={endCall} onNotice={setNoticeModal} />
                             <RoomAudioRenderer />
                         </LiveKitRoom>
                     </motion.div>
@@ -436,8 +477,8 @@ export default function ChatPage() {
                     setShowUpgradeModal(false);
                     router.push("/pricing");
                 }}
-                title="Premium Feature"
-                message="Live voice calling requires Nuravya Core or Pro. Upgrade your plan to talk organically with your personalized AI companion."
+                title="Voice calls need a paid plan"
+                message="Live voice calling requires Nuravya Core or Pro. You can keep chatting by text for free."
                 variant="error"
             />
             <StatusModal
@@ -451,9 +492,16 @@ export default function ChatPage() {
             {/* ─── Header ──────────────────────────────────────── */}
             <div className="relative z-10 bg-white/60 backdrop-blur-xl border-b border-stone-200/50 pt-safe">
                 <div className="flex items-center justify-between px-4 py-3 h-16">
-                    <Link href="/" aria-label="Back to home" className="p-2 -ml-2 text-stone-600 hover:text-stone-900 transition-colors">
-                        <ChevronLeft size={24} />
-                    </Link>
+                    <div className="flex items-center">
+                        <Link href="/" aria-label="Back to home" className="p-2 -ml-2 text-stone-600 hover:text-stone-900 transition-colors">
+                            <ChevronLeft size={24} />
+                        </Link>
+                        {user && !sidebarOpen && (
+                            <button type="button" onClick={() => setSidebarOpen(true)} aria-label="Show conversations" className="hidden p-2 text-stone-600 hover:text-stone-900 lg:block">
+                                <PanelLeft size={20} />
+                            </button>
+                        )}
+                    </div>
                     <div className="flex flex-col items-center">
                         <div className="flex items-center gap-2">
                             {isDefaultCharacter && (
@@ -469,7 +517,7 @@ export default function ChatPage() {
                                 {selectedCharacter.name}
                             </span>
                             {(isUncapped || selectedCharacter.is_uncapped) && (
-                                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-600">UNCAPPED</span>
+                                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-peach text-night">Uncapped</span>
                             )}
                         </div>
                         <span className="text-xs font-medium text-stone-500">
@@ -508,13 +556,11 @@ export default function ChatPage() {
                 <div className="flex flex-col gap-6 max-w-3xl mx-auto">
                     {/* ─── Daily Briefing Card ─────────────── */}
                     {briefing && !briefingDismissed && (
-                        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 border border-amber-200/60 shadow-sm">
-                            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-amber-200/30 to-transparent rounded-bl-full" />
+                        <div className="relative overflow-hidden rounded-2xl bg-white">
                             <div className="relative p-5">
                                 <div className="flex items-start justify-between mb-3">
                                     <div className="flex items-center gap-2">
-                                        <span className="text-2xl">☀️</span>
-                                        <span className="text-sm font-bold text-amber-700 uppercase tracking-wider">Daily Briefing</span>
+                                                                                <span className="font-semibold text-night">Your day</span>
                                     </div>
                                     <button
                                         onClick={() => setBriefingDismissed(true)}
@@ -540,25 +586,12 @@ export default function ChatPage() {
                     )}
 
                     {messages.length === 0 && (
-                        <div className="pt-8 md:pt-14">
-                            <div className="mx-auto max-w-2xl rounded-3xl border border-stone-200/80 bg-white/80 p-6 md:p-8 shadow-sm backdrop-blur">
-                                <div className="flex flex-col items-center text-center gap-4">
-                                    <button
-                                        onClick={startCall}
-                                        aria-label="Start voice call with Nuravya"
-                                        className="w-16 h-16 rounded-2xl bg-stone-950 flex items-center justify-center shadow-lg shadow-stone-200 hover:bg-stone-800 transition-colors"
-                                    >
-                                        <PhoneCall size={28} className="text-white" />
-                                    </button>
-                                    <div>
-                                        <h1 className="text-2xl md:text-3xl font-bold font-heading text-stone-950 tracking-tight">Start with whatever is on your mind.</h1>
-                                        <p className="mt-2 text-stone-500 text-sm md:text-base leading-relaxed">
-                                            Type a message, dictate a quick thought, or start a voice call when conversation feels easier than writing.
-                                        </p>
-                                    </div>
-                                </div>
+                        <div className="pt-2 md:pt-6">
+                            <div className="mx-auto max-w-2xl rounded-3xl bg-white p-6 md:p-8">
+                                <h1 className="text-3xl font-semibold tracking-tight text-night md:text-4xl">What&apos;s on your mind?</h1>
+                                <p className="mt-2 text-stone-600">Type, dictate, or <button type="button" onClick={startCall} className="font-semibold text-night underline underline-offset-4">start a call</button>.</p>
 
-                                <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                     {CHAT_SUGGESTIONS.map((suggestion) => (
                                         <button
                                             key={suggestion}
@@ -575,7 +608,7 @@ export default function ChatPage() {
 
                     {messages.length > 0 && (
                         <div className="text-center">
-                            <span className="text-xs font-bold text-stone-400 uppercase tracking-widest bg-stone-100/50 px-3 py-1 rounded-full backdrop-blur-sm">Today</span>
+                            <span className="text-sm text-stone-500">Today</span>
                         </div>
                     )}
 
@@ -588,11 +621,11 @@ export default function ChatPage() {
                                 className={`flex flex-col max-w-[85%] ${msg.sender === "user" ? "self-end items-end" : "self-start items-start"}`}
                             >
                                 <div className={`px-5 py-3.5 rounded-3xl shadow-sm relative group overflow-hidden ${msg.sender === "user"
-                                    ? "bg-gradient-to-br from-amber-500 to-orange-500 text-white rounded-tr-sm"
-                                    : "bg-white border border-stone-200/60 text-stone-800 rounded-tl-sm backdrop-blur-md"
+                                    ? "bg-night text-white rounded-br-md"
+                                    : "bg-peach text-night rounded-bl-md"
                                     }`}>
                                     {msg.sender === "api" && <div className="absolute inset-0 bg-gradient-to-br from-amber-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />}
-                                    <div className="text-base leading-relaxed relative z-10 font-medium tracking-wide">
+                                    <div className="text-base leading-relaxed relative z-10 ">
                                         <ReactMarkdown 
                                             remarkPlugins={[remarkGfm]}
                                             components={{
@@ -648,8 +681,14 @@ export default function ChatPage() {
             </div>
 
             {/* ─── Bottom Input ─────────────────────────────────── */}
-            <div className="absolute w-full bottom-0 left-0 bg-[#FAFAFA]/95 backdrop-blur-xl border-t border-stone-200/60 pb-safe z-20 shadow-[0_-10px_40px_rgba(0,0,0,0.03)]">
+            <div className="absolute w-full bottom-0 left-0 bg-day/95 backdrop-blur-xl border-t border-stone-200/60 pb-safe z-20 shadow-[0_-10px_40px_rgba(0,0,0,0.03)]">
                 <div className="px-4 py-3 md:py-4 max-w-3xl mx-auto w-full">
+                    {signedOut && (
+                        <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-amber-100 px-5 py-3">
+                            <p className="font-medium text-night">Sign in to send your first message. Text chat is free.</p>
+                            <Button size="sm" onClick={signIn}>Continue with Google</Button>
+                        </div>
+                    )}
                     <div className="bg-white/95 border border-stone-200 shadow-sm rounded-[28px] p-2.5 flex items-end gap-2 pr-2.5 focus-within:ring-4 focus-within:ring-stone-950/5 focus-within:border-stone-300 transition-all">
                         <textarea
                             value={inputValue}
@@ -660,7 +699,7 @@ export default function ChatPage() {
                                     handleSend();
                                 }
                             }}
-                            placeholder="Message Nuravya..."
+                            placeholder={`Message ${selectedCharacter.name}...`}
                             autoComplete="on"
                             autoCorrect="on"
                             autoCapitalize="sentences"
@@ -704,5 +743,6 @@ export default function ChatPage() {
                 </div>
             </div>
         </div>
+        </>
     );
 }

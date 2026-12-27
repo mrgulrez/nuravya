@@ -161,7 +161,7 @@ export function VoiceCloner({ hasAccess, onSuccess, onUpgradeClick }: VoiceClone
                             <p className="text-xs text-amber-700 mb-3">Upgrade your plan to unlock custom voice cloning.</p>
                             <Button
                                 size="sm"
-                                className="bg-amber-500 hover:bg-amber-600 text-white rounded-lg w-full"
+                                className="bg-night hover:bg-hour text-white rounded-lg w-full"
                                 onClick={onUpgradeClick}
                             >
                                 Upgrade Plan

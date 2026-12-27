@@ -1,6 +1,5 @@
-import { Footer } from "@/components/layout/footer";
 import { Metadata } from "next";
-import { PageHero } from "@/components/ui/page-hero";
+import { Block, PublicPage } from "@/components/site/public-page";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | Nuravya AI",
@@ -9,15 +8,12 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicy() {
   return (
-    <main className="min-h-screen bg-[#FFFBEB] flex flex-col font-sans">
-      <PageHero eyebrow="Legal" title={<>Privacy, in <span className="text-[#F2811D]">plain language.</span></>} description="What Nuravya collects, why it is needed, the services involved, and the controls available to you." />
-      <div className="flex-grow py-20 px-4 md:px-6">
-        <div className="container mx-auto max-w-4xl glass-panel hairline-glow rounded-[2rem] p-8 md:p-12">
-          <p className="text-stone-500 mb-12">Last updated: August 27, 2026</p>
-
-          <div className="prose prose-stone max-w-none text-stone-700 space-y-8">
+    <PublicPage title="Privacy, in plain language." description="What Nuravya collects, why it needs it, who else is involved, and what you control.">
+      <Block>
+        <div className="reading space-y-12">
+          <p>Last updated: August 27, 2026</p>
             <section>
-              <h2 className="text-2xl font-semibold text-stone-900 mb-4">1. Introduction</h2>
+              <h2>1. Introduction</h2>
               <p>
                 Welcome to Nuravya AI ("we," "our," or "us"). We are committed to protecting your personal information and your right to privacy. If you have any questions or concerns about this privacy notice, or our practices with regards to your personal information, please contact us.
               </p>
@@ -27,7 +23,7 @@ export default function PrivacyPolicy() {
             </section>
 
             <section>
-              <h2 className="text-2xl font-semibold text-stone-900 mb-4">2. Information We Collect</h2>
+              <h2>2. Information We Collect</h2>
               <h3 className="text-lg font-medium text-stone-800 mb-2">Personal Information You Disclose to Us</h3>
               <p className="mb-4">
                 We collect personal information that you voluntarily provide to us when you register for the Services, express an interest in obtaining information about us or our products, participate in activities on the Services, or otherwise contact us.
@@ -41,7 +37,7 @@ export default function PrivacyPolicy() {
             </section>
 
             <section>
-              <h2 className="text-2xl font-semibold text-stone-900 mb-4">3. How We Use Your Information</h2>
+              <h2>3. How We Use Your Information</h2>
               <p className="mb-4">
                 We use personal information collected via our Services for a variety of business purposes described below:
               </p>
@@ -55,7 +51,7 @@ export default function PrivacyPolicy() {
             </section>
 
             <section>
-              <h2 className="text-2xl font-semibold text-stone-900 mb-4">4. Data Sharing and Disclosure</h2>
+              <h2>4. Data Sharing and Disclosure</h2>
               <p>
                 We only share information with your consent, to comply with laws, to provide you with services, to protect your rights, or to fulfill business obligations. We may share your data with third-party vendors, service providers, contractors, or agents who perform services for us or on our behalf and require access to such information to do that work (e.g., email delivery via Nodemailer/SMTP, hosting services on Vercel).
               </p>
@@ -65,14 +61,14 @@ export default function PrivacyPolicy() {
             </section>
 
             <section>
-              <h2 className="text-2xl font-semibold text-stone-900 mb-4">5. Data Security</h2>
+              <h2>5. Data Security</h2>
               <p>
                 We have implemented appropriate technical and organizational security measures designed to protect the security of any personal information we process. However, despite our safeguards and efforts to secure your information, no electronic transmission over the Internet or information storage technology can be guaranteed to be 100% secure.
               </p>
             </section>
 
             <section>
-              <h2 className="text-2xl font-semibold text-stone-900 mb-4">6. Your Privacy Rights</h2>
+              <h2>6. Your Privacy Rights</h2>
               <p className="mb-4">
                 Depending on your location, you may have certain rights regarding your personal information, including the right to:
               </p>
@@ -88,21 +84,21 @@ export default function PrivacyPolicy() {
             </section>
 
             <section>
-              <h2 className="text-2xl font-semibold text-stone-900 mb-4">7. Children's Privacy</h2>
+              <h2>7. Children's Privacy</h2>
               <p>
                 We do not knowingly solicit data from or market to children under 13 years of age. By using the Services, you represent that you are at least 13 or that you are the parent or guardian of such a minor and consent to such minor dependent's use of the Services.
               </p>
             </section>
 
             <section>
-              <h2 className="text-2xl font-semibold text-stone-900 mb-4">8. Updates to this Policy</h2>
+              <h2>8. Updates to this Policy</h2>
               <p>
                 We may update this privacy notice from time to time. The updated version will be indicated by an updated "Revised" date and the updated version will be effective as soon as it is accessible. We encourage you to review this privacy notice frequently to be informed of how we are protecting your information.
               </p>
             </section>
 
             <section>
-              <h2 className="text-2xl font-semibold text-stone-900 mb-4">9. Contact Us</h2>
+              <h2>9. Contact Us</h2>
               <p>
                 If you have questions or comments about this notice, you may email us at:
               </p>
@@ -110,10 +106,8 @@ export default function PrivacyPolicy() {
                 privacy@nuravya.com
               </p>
             </section>
-          </div>
         </div>
-      </div>
-      <Footer />
-    </main>
+      </Block>
+    </PublicPage>
   );
 }

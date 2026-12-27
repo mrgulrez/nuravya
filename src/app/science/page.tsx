@@ -1,65 +1,78 @@
-"use client";
+import Link from "next/link"
+import { Heading } from "@/components/landing/ui/heading"
+import { Block, PublicPage } from "@/components/site/public-page"
 
-import { Footer } from "@/components/layout/footer";
-import { BookOpen, LifeBuoy, LineChart, Brain } from "lucide-react";
-import { PageHero } from "@/components/ui/page-hero";
+/** Order matters here: this is what happens in one exchange. */
+const STEPS = [
+    { title: "You say something", text: "Type it or say it. If you're on a call, your speech is turned into text first." },
+    { title: "It looks for what matters", text: "Nuravya searches your own saved memories for anything related, such as a name, a plan or a worry you mentioned before." },
+    { title: "It answers you", text: "A language model writes the reply using that context and the personality you chose. On a call, it is spoken aloud." },
+    { title: "It keeps the useful parts", text: "Every few messages, new facts, goals and things worth following up are saved to your account. You can see saved facts and delete them." },
+]
 
-export default function SciencePage() {
-  return (
-    <main className="min-h-screen bg-[#FFFBEB] flex flex-col font-sans overflow-hidden">
-      <PageHero
-        eyebrow="Approach"
-        title={<>Designed around the science of <span className="text-[#F2811D]">better conversations.</span></>}
-        description="Nuravya draws product inspiration from established work on reflection, behavior change, and supportive communication. It is an AI companion—not a clinical device, therapist, or substitute for care."
-      />
+const HELPLINES = [
+    { place: "India", line: "Tele-MANAS 14416, or 112 in an emergency" },
+    { place: "US and Canada", line: "Call or text 988" },
+    { place: "UK and Ireland", line: "Samaritans 116 123" },
+]
 
-      {/* Methodology Section */}
-      <section className="py-20 px-4 md:px-6 bg-white z-10 relative">
-        <div className="container mx-auto max-w-5xl">
-          <div className="grid md:grid-cols-2 gap-16 items-center">
-            <div className="space-y-8">
-              <div>
-                <h3 className="text-2xl font-bold font-heading text-stone-900 mb-3 flex items-center gap-3">
-                  <Brain className="text-emerald-500" /> Cognitive Architecture
-                </h3>
-                <p className="text-stone-600 leading-relaxed">
-                  The conversation system uses structured prompts, memory, and reflection patterns to encourage clear next steps and reduce repetitive interactions. These product choices are not clinical treatment claims.
-                </p>
-              </div>
-              <div>
-                <h3 className="text-2xl font-bold font-heading text-stone-900 mb-3 flex items-center gap-3">
-                  <LifeBuoy className="text-emerald-500" /> Safety Boundaries
-                </h3>
-                <p className="text-stone-600 leading-relaxed">
-                  When a text message mentions suicide or self-harm, Nuravya shows crisis helplines and encourages reaching a real person. This automated check can miss things, and nobody monitors conversations. In an emergency, contact your local emergency services.
-                </p>
-              </div>
-              <div>
-                <h3 className="text-2xl font-bold font-heading text-stone-900 mb-3 flex items-center gap-3">
-                  <LineChart className="text-emerald-500" /> Patterns Over Time
-                </h3>
-                <p className="text-stone-600 leading-relaxed">
-                  Nuravya can remember details you share and summarize mood patterns over time. These summaries are automated reflections, not assessments, and you can delete them whenever you like.
-                </p>
-              </div>
-            </div>
+export default function ApproachPage() {
+    return (
+        <PublicPage
+            title="How Nuravya listens, and where it stops."
+            description="A plain explanation of what happens when you talk to it, what it can't do, and where to turn when you need a person."
+            invitation="See how it feels for yourself."
+        >
+            <Block>
+                <Heading className="max-w-[18ch]">What happens when you talk.</Heading>
+                <ol className="mt-14 grid gap-x-20 gap-y-12 md:grid-cols-2">
+                    {STEPS.map((step, index) => (
+                        <li key={step.title} className="flex gap-6">
+                            <span aria-hidden="true" className="landing-display text-5xl text-hour/60">{index + 1}</span>
+                            <div>
+                                <h3 className="text-2xl font-semibold">{step.title}</h3>
+                                <p className="mt-3 max-w-[44ch] text-lg leading-relaxed text-night/80">{step.text}</p>
+                            </div>
+                        </li>
+                    ))}
+                </ol>
+            </Block>
 
-            <div className="bg-stone-50 rounded-3xl p-8 border border-stone-200 relative overflow-hidden h-full flex flex-col justify-center shadow-lg">
-              <div className="absolute -right-20 -top-20 w-64 h-64 bg-emerald-500/10 rounded-full blur-[50px]"></div>
-              <BookOpen className="w-16 h-16 text-emerald-600 mb-6" />
-              <h2 className="text-3xl font-bold font-heading text-stone-900 mb-4">What We Have Not Proven</h2>
-              <p className="text-stone-600 mb-6">
-                Nuravya has not been evaluated in clinical trials, and we do not claim that it treats or improves any condition. If you research AI companionship, we would like to hear from you.
-              </p>
-              <a href="mailto:research@nuravya.com" className="font-semibold text-emerald-600 hover:text-emerald-700 underline underline-offset-4 w-fit">
-                Contact us about research →
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
+            <Block className="bg-[#DCE6F8]">
+                <div className="grid gap-12 lg:grid-cols-2 lg:gap-24">
+                    <Heading className="max-w-[13ch]">What it is not.</Heading>
+                    <div className="space-y-6 text-lg leading-relaxed text-night/85 md:text-xl">
+                        <p>Nuravya is not a therapist or a medical device. It can&apos;t diagnose, treat or assess anything.</p>
+                        <p>It hasn&apos;t been tested in clinical trials, and we don&apos;t claim that it improves any condition.</p>
+                        <p>Mood patterns are automated guesses from your words. Read them as a mirror, not a measurement.</p>
+                        <p>It can be wrong, and it can misremember. Check anything important.</p>
+                    </div>
+                </div>
+            </Block>
 
-      <Footer />
-    </main>
-  );
+            <Block>
+                <div className="grid gap-12 lg:grid-cols-2 lg:gap-24">
+                    <div>
+                        <Heading className="max-w-[14ch]">When you need a person.</Heading>
+                        <p className="mt-6 max-w-[48ch] text-lg leading-relaxed text-night/80">
+                            If a text message mentions suicide or self-harm, Nuravya shows helplines straight away. That check is automatic and can miss things. Nobody monitors conversations, so please don&apos;t rely on it in an emergency.
+                        </p>
+                    </div>
+                    <dl className="flex flex-col gap-6 rounded-[2rem] bg-night p-8 text-white md:p-10">
+                        {HELPLINES.map((item) => (
+                            <div key={item.place}>
+                                <dt className="text-white/80">{item.place}</dt>
+                                <dd className="mt-1 text-xl font-semibold">{item.line}</dd>
+                            </div>
+                        ))}
+                        <div>
+                            <dt className="text-white/80">Anywhere else</dt>
+                            <dd className="mt-1 text-xl font-semibold"><a className="underline underline-offset-4" href="https://findahelpline.com" rel="noopener noreferrer" target="_blank">findahelpline.com</a></dd>
+                        </div>
+                    </dl>
+                </div>
+                <Link href="/security" className="mt-14 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Read how your data is handled</Link>
+            </Block>
+        </PublicPage>
+    )
 }

@@ -104,7 +104,7 @@ export default function InsightsPage() {
 
   if (authLoading || !user) {
     return (
-      <div className="min-h-screen bg-[#FFFBEB] flex items-center justify-center">
+      <div className="min-h-screen bg-day flex items-center justify-center">
         <div className="w-8 h-8 border-4 border-amber-500 border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -113,18 +113,18 @@ export default function InsightsPage() {
   // Gate for free users
   if (!isPaid) {
     return (
-      <main className="min-h-screen bg-[#FFFBEB] flex flex-col font-sans">
+      <main className="min-h-screen bg-day flex flex-col font-sans">
         <div className="flex-grow pb-24 px-4 md:px-6 flex items-center justify-center">
           <div className="bg-white rounded-3xl p-12 border border-stone-200 shadow-sm text-center max-w-md">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-400 to-pink-500 flex items-center justify-center mx-auto mb-6 shadow-lg shadow-purple-200">
+            <div className="w-16 h-16 rounded-2xl bg-night flex items-center justify-center mx-auto mb-6 shadow-lg ">
               <Lock size={28} className="text-white" />
             </div>
-            <h2 className="text-2xl font-bold font-heading text-stone-900 mb-3">Emotional Insights</h2>
+            <h2 className="text-2xl font-bold font-heading text-stone-900 mb-3">See how your mood moves</h2>
             <p className="text-stone-500 mb-6">
-              Unlock emotion detection, weekly insight reports, and proactive check-ins with Nuravya Core or Pro.
+              Weekly reports and gentle check-ins come with Core and Pro.
             </p>
             <Link href="/pricing">
-              <Button>View Plans</Button>
+              <Button>See plans</Button>
             </Link>
           </div>
         </div>
@@ -134,23 +134,19 @@ export default function InsightsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#FFFBEB] flex flex-col font-sans">
-      <div className="flex-grow pb-24 px-4 md:px-6">
+    <main className="min-h-screen bg-day flex flex-col font-sans">
+      <div className="flex-grow pb-24 px-4 md:px-6 pt-6 md:pt-12">
         <div className="container mx-auto max-w-5xl">
 
           {/* Header */}
-          <div className="flex items-center justify-between mb-8">
+          <div className="flex flex-wrap items-end justify-between gap-5 mb-10">
             <div>
-              <h1 className="text-3xl font-bold font-heading text-stone-900 flex items-center gap-3">
-                <Heart className="text-pink-500" size={32} />
-                Emotional Insights
-              </h1>
-              <p className="text-stone-500 mt-1">Understanding your emotional patterns over time</p>
+              <h1 className="font-heading text-4xl font-semibold text-night md:text-5xl">Insights</h1>
+              <p className="mt-3 text-night/75">How your mood has moved, guessed from your words. A mirror, not a measurement.</p>
             </div>
             <Button
               onClick={handleGenerate}
               disabled={generating}
-              className="bg-purple-500 hover:bg-purple-600 text-white"
               size="sm"
             >
               {generating ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : <Sparkles size={14} className="mr-1" />}
@@ -192,7 +188,7 @@ export default function InsightsPage() {
 
           {loading ? (
             <div className="flex items-center justify-center py-20">
-              <Loader2 className="w-8 h-8 animate-spin text-purple-500" />
+              <Loader2 className="w-8 h-8 animate-spin text-hour" />
             </div>
           ) : insights.length === 0 ? (
             <div className="bg-white rounded-3xl p-12 border border-stone-200 text-center">
@@ -221,7 +217,7 @@ export default function InsightsPage() {
                     {/* Week Header */}
                     <div className="flex items-center justify-between mb-4">
                       <div className="flex items-center gap-2">
-                        <Calendar size={16} className="text-purple-500" />
+                        <Calendar size={16} className="text-hour" />
                         <span className="text-sm font-semibold text-stone-600">
                           Week of {insight.period_date ? new Date(insight.period_date).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "—"}
                         </span>
@@ -238,7 +234,7 @@ export default function InsightsPage() {
                         <Heart size={18} style={{ color: EMOTION_COLORS[insight.dominant_emotion || "neutral"] }} />
                       </div>
                       <div>
-                        <span className="text-xs text-stone-500 uppercase tracking-wider">Dominant Emotion</span>
+                        <span className="text-xs text-stone-500">Dominant Emotion</span>
                         <p className="text-lg font-bold text-stone-900 capitalize">{insight.dominant_emotion}</p>
                       </div>
                     </div>
@@ -266,7 +262,7 @@ export default function InsightsPage() {
                     {insight.summary && (
                       <div className="bg-stone-50 rounded-2xl p-4">
                         <div className="flex items-center gap-2 mb-2">
-                          <Sparkles size={14} className="text-purple-500" />
+                          <Sparkles size={14} className="text-hour" />
                           <span className="text-xs font-semibold text-stone-500">Nuravya&apos;s Reflection</span>
                         </div>
                         <p className="text-sm text-stone-700 leading-relaxed">{insight.summary}</p>

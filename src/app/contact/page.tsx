@@ -1,172 +1,93 @@
-"use client";
+"use client"
 
-import { Footer } from "@/components/layout/footer";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Mail, MapPin, MessageSquare } from "lucide-react";
-import { StatusModal } from "@/components/ui/success-modal";
-import { useState } from "react";
-import { PageHero } from "@/components/ui/page-hero";
+import { useState } from "react"
+import { Block, PublicPage } from "@/components/site/public-page"
+import { Button } from "@/components/ui/button"
+import { BRAND } from "@/lib/site.config"
+
+const field = "w-full rounded-2xl border border-stone-200 bg-white px-5 py-3.5 text-lg text-night"
+type Status = "idle" | "sending" | "sent" | { error: string }
+
+const FALLBACK = `Your message wasn't sent. Check your connection and try again, or email ${BRAND.email.hello}.`
 
 export default function ContactPage() {
-  const [modalConfig, setModalConfig] = useState<{
-    isOpen: boolean;
-    title: string;
-    message: string;
-    variant: "success" | "error";
-  }>({
-    isOpen: false,
-    title: "",
-    message: "",
-    variant: "success",
-  });
+    const [status, setStatus] = useState<Status>("idle")
 
-  return (
-    <main className="min-h-screen bg-[#FFFBEB] flex flex-col font-sans">
-      <PageHero
-        eyebrow="Contact"
-        title={<>Let&apos;s build a more <span className="text-[#F2811D]">human future.</span></>}
-        description="Questions, partnership ideas, product feedback, or press—send a note and it will reach the team directly."
-      />
-      <div className="flex-grow py-20 px-4 md:px-6 flex flex-col items-center">
-        <div className="container mx-auto max-w-5xl">
-          <div className="grid md:grid-cols-2 gap-12 glass-panel hairline-glow rounded-[2rem] overflow-hidden max-w-5xl w-full">
-            {/* Contact Form */}
-            <div className="p-8 md:p-12">
-              <h2 className="text-2xl font-bold font-heading text-stone-900 mb-6">Send a message</h2>
-              <form
-                className="space-y-6"
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  const form = e.target as HTMLFormElement;
-                  const formData = new FormData(form);
-                  const data = {
-                    firstName: formData.get('first-name'),
-                    lastName: formData.get('last-name'),
-                    email: formData.get('email'),
-                    message: formData.get('message'),
-                    website: formData.get('website'),
-                  };
+    const send = async (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault()
+        const form = event.currentTarget
+        setStatus("sending")
+        try {
+            // Relative URL on purpose: this is a Next.js route, not the Python API.
+            const response = await fetch("/api/contact", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(Object.fromEntries(new FormData(form))),
+            })
+            if (!response.ok) {
+                const body = await response.json().catch(() => null)
+                setStatus({ error: body?.error || FALLBACK })
+                return
+            }
+            form.reset()
+            setStatus("sent")
+        } catch {
+            setStatus({ error: FALLBACK })
+        }
+    }
 
-                  const submitBtn = form.querySelector('button[type="submit"]') as HTMLButtonElement;
-                  const originalText = submitBtn.innerText;
-                  submitBtn.disabled = true;
-                  submitBtn.innerText = "Sending...";
+    return (
+        <PublicPage title="Say hello." description="A question, an idea, something that broke. Write to us and we'll reply by email.">
+            <Block>
+                <div className="grid gap-16 lg:grid-cols-[1.3fr_1fr] lg:gap-24">
+                    <form onSubmit={send} className="flex flex-col gap-6">
+                        <div className="absolute -left-[9999px]" aria-hidden="true">
+                            <label htmlFor="contact-website">Website</label>
+                            <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+                        </div>
+                        <div className="grid gap-6 sm:grid-cols-2">
+                            <div>
+                                <label htmlFor="first-name" className="mb-2 block font-semibold">First name</label>
+                                <input id="first-name" name="firstName" autoComplete="given-name" required className={field} />
+                            </div>
+                            <div>
+                                <label htmlFor="last-name" className="mb-2 block font-semibold">Last name</label>
+                                <input id="last-name" name="lastName" autoComplete="family-name" required className={field} />
+                            </div>
+                        </div>
+                        <div>
+                            <label htmlFor="email" className="mb-2 block font-semibold">Email</label>
+                            <input id="email" name="email" type="email" autoComplete="email" required className={field} />
+                        </div>
+                        <div>
+                            <label htmlFor="message" className="mb-2 block font-semibold">Message</label>
+                            <textarea id="message" name="message" required minLength={10} maxLength={4000} rows={6} className={field} />
+                        </div>
+                        <Button type="submit" size="lg" disabled={status === "sending"} className="self-start">
+                            {status === "sending" ? "Sending..." : "Send message"}
+                        </Button>
+                        <div role="status">
+                            {status === "sent" && <p className="text-lg font-semibold text-hour">Message sent. We&apos;ll reply by email.</p>}
+                            {typeof status === "object" && <p className="text-lg font-semibold text-red-700">{status.error}</p>}
+                        </div>
+                    </form>
 
-                  try {
-                    // Plain fetch with relative URL → hits Next.js API route, not FastAPI
-                    const res = await fetch('/api/contact', {
-                      method: 'POST',
-                      headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify(data),
-                    });
-
-                    if (res.ok) {
-                      setModalConfig({
-                        isOpen: true,
-                        title: "Message Received",
-                        message: "Thanks for reaching out! We've received your message and sent a confirmation to your email.",
-                        variant: "success",
-                      });
-                      form.reset();
-                    } else {
-                      const error = await res.json();
-                      setModalConfig({
-                        isOpen: true,
-                        title: "Submission Error",
-                        message: error.error || "Failed to send message. Please try again.",
-                        variant: "error",
-                      });
-                    }
-                  } catch (err) {
-                    console.error(err);
-                    setModalConfig({
-                      isOpen: true,
-                      title: "System Error",
-                      message: "An error occurred while sending your message. Please try again later.",
-                      variant: "error",
-                    });
-                  } finally {
-                    submitBtn.disabled = false;
-                    submitBtn.innerText = originalText;
-                  }
-                }}
-              >
-                <div className="absolute -left-[9999px]" aria-hidden="true">
-                  <label htmlFor="contact-website">Website</label>
-                  <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+                    <dl className="flex flex-col gap-10">
+                        <div>
+                            <dt className="text-2xl font-semibold">Anything at all</dt>
+                            <dd className="mt-2"><a href={`mailto:${BRAND.email.hello}`} className="inline-flex min-h-11 items-center text-lg underline underline-offset-4">{BRAND.email.hello}</a></dd>
+                        </div>
+                        <div>
+                            <dt className="text-2xl font-semibold">Help with your account</dt>
+                            <dd className="mt-2"><a href={`mailto:${BRAND.email.support}`} className="inline-flex min-h-11 items-center text-lg underline underline-offset-4">{BRAND.email.support}</a></dd>
+                        </div>
+                        <div className="rounded-3xl bg-[#DCE6F8] p-7">
+                            <dt className="text-xl font-semibold">If you&apos;re in danger or thinking of hurting yourself</dt>
+                            <dd className="mt-2 leading-relaxed text-night/85">Please don&apos;t wait for our reply. Call your local emergency number, or find a helpline at <a href="https://findahelpline.com" target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4">findahelpline.com</a>.</dd>
+                        </div>
+                    </dl>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <label htmlFor="first-name" className="text-sm font-medium text-stone-700">First name</label>
-                    <Input id="first-name" name="first-name" placeholder="Jane" className="bg-stone-50 border-stone-200" required />
-                  </div>
-                  <div className="space-y-2">
-                    <label htmlFor="last-name" className="text-sm font-medium text-stone-700">Last name</label>
-                    <Input id="last-name" name="last-name" placeholder="Doe" className="bg-stone-50 border-stone-200" required />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <label htmlFor="email" className="text-sm font-medium text-stone-700">Email address</label>
-                  <Input id="email" name="email" type="email" placeholder="jane@example.com" className="bg-stone-50 border-stone-200" required />
-                </div>
-                <div className="space-y-2">
-                  <label htmlFor="message" className="text-sm font-medium text-stone-700">Message</label>
-                  <textarea
-                    id="message"
-                    name="message"
-                    className="flex w-full rounded-md border border-stone-200 bg-stone-50 px-3 py-2 text-sm placeholder:text-stone-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-950 disabled:cursor-not-allowed disabled:opacity-50 min-h-[120px]"
-                    placeholder="How can we help?"
-                    required
-                  />
-                </div>
-                <Button type="submit" size="lg" className="w-full font-semibold shadow-md">
-                  Send Message
-                </Button>
-              </form>
-            </div>
-
-            {/* Contact Info */}
-            <div className="bg-stone-900 text-stone-300 p-8 md:p-12 flex flex-col justify-center">
-              <h3 className="text-2xl font-bold font-heading text-white mb-8">Other ways to connect</h3>
-
-              <div className="space-y-8">
-                <div className="flex items-start gap-4">
-                  <Mail className="w-6 h-6 text-amber-500 shrink-0 mt-1" />
-                  <div>
-                    <h4 className="text-white font-medium mb-1">Email Support</h4>
-                    <p className="text-sm text-stone-400">Our support team aims to respond within 24 hours.</p>
-                    <a href="mailto:hello@nuravya.com" className="text-amber-400 mt-1 hover:underline inline-block font-medium">hello@nuravya.com</a>
-                  </div>
-                </div>
-                <div className="flex items-start gap-4">
-                  <MapPin className="w-6 h-6 text-amber-500 shrink-0 mt-1" />
-                  <div>
-                    <h4 className="text-white font-medium mb-1">Headquarters</h4>
-                    <p className="text-sm text-stone-400">100 AI Plaza, Suite 400<br />San Francisco, CA 94107</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-4">
-                  <MessageSquare className="w-6 h-6 text-amber-500 shrink-0 mt-1" />
-                  <div>
-                    <h4 className="text-white font-medium mb-1">Press & Media</h4>
-                    <p className="text-sm text-stone-400">For interview requests and media resources.</p>
-                    <a href="mailto:press@nuravya.com" className="text-amber-400 mt-1 hover:underline inline-block font-medium">press@nuravya.com</a>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <Footer />
-      <StatusModal
-        isOpen={modalConfig.isOpen}
-        onClose={() => setModalConfig(prev => ({ ...prev, isOpen: false }))}
-        title={modalConfig.title}
-        message={modalConfig.message}
-        variant={modalConfig.variant}
-      />
-    </main>
-  );
+            </Block>
+        </PublicPage>
+    )
 }

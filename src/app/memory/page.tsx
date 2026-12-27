@@ -2,20 +2,11 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Footer } from "@/components/layout/footer";
+import { AppPage, Empty } from "@/components/site/app-page";
 import { useAuth } from "@/components/auth/auth-provider";
 import { useRouter } from "next/navigation";
 import { apiGet, apiDelete } from "@/lib/api";
-import {
-  Brain,
-  MessageSquare,
-  Clock,
-  Trash2,
-  ChevronRight,
-  Shield,
-  BarChart3,
-  Loader2,
-} from "lucide-react";
+import { ChevronRight, Loader2, MessageSquare, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
@@ -132,7 +123,7 @@ export default function MemoryPage() {
 
   if (authLoading || !user) {
     return (
-      <div className="min-h-screen bg-[#FFFBEB] flex items-center justify-center">
+      <div className="min-h-screen bg-day flex items-center justify-center">
         <div className="w-8 h-8 border-4 border-amber-500 border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -140,89 +131,31 @@ export default function MemoryPage() {
 
 
   return (
-    <main className="min-h-screen bg-[#FFFBEB] flex flex-col font-sans">
-      <div className="flex-grow pb-24 px-4 md:px-6">
-        <div className="container mx-auto max-w-5xl">
-
-          {/* Header */}
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <h1 className="text-3xl font-bold font-heading text-stone-900 flex items-center gap-3">
-                <Brain className="text-amber-500" size={32} />
-                Memory Dashboard
-              </h1>
-              <p className="text-stone-500 mt-1">View, explore, and manage your conversation history</p>
-            </div>
-            {conversations.length > 0 && (
-              <Button
-                variant="outline"
-                size="sm"
-                className="border-red-200 text-red-600 hover:bg-red-50"
-                onClick={deleteAllMemory}
-                disabled={deletingAll}
-              >
-                {deletingAll ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : <Trash2 size={14} className="mr-1" />}
-                Delete All
-              </Button>
-            )}
-          </div>
-
-          {/* Stats Cards */}
-          {stats && (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-              <div className="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm">
-                <div className="flex items-center gap-2 mb-1">
-                  <MessageSquare size={16} className="text-blue-500" />
-                  <span className="text-xs font-semibold text-stone-500">Conversations</span>
-                </div>
-                <p className="text-2xl font-bold text-stone-900">{stats.total_conversations}</p>
-              </div>
-              <div className="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm">
-                <div className="flex items-center gap-2 mb-1">
-                  <BarChart3 size={16} className="text-amber-500" />
-                  <span className="text-xs font-semibold text-stone-500">Messages</span>
-                </div>
-                <p className="text-2xl font-bold text-stone-900">{stats.total_messages}</p>
-              </div>
-              <div className="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm">
-                <div className="flex items-center gap-2 mb-1">
-                  <Clock size={16} className="text-purple-500" />
-                  <span className="text-xs font-semibold text-stone-500">Memory Since</span>
-                </div>
-                <p className="text-sm font-bold text-stone-900">
-                  {stats.memory_since
-                    ? new Date(stats.memory_since).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
-                    : "No data yet"}
-                </p>
-              </div>
-              <div className="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm">
-                <div className="flex items-center gap-2 mb-1">
-                  <Shield size={16} className="text-emerald-500" />
-                  <span className="text-xs font-semibold text-stone-500">Encryption</span>
-                </div>
-                <p className="text-sm font-bold text-emerald-600">AES-256-GCM ✓</p>
-              </div>
-            </div>
-          )}
-
+    <AppPage
+      wide
+      title="Memory"
+      description={stats?.memory_since
+        ? `${stats.total_messages.toLocaleString("en-US")} messages in ${stats.total_conversations} ${stats.total_conversations === 1 ? "conversation" : "conversations"} since ${new Date(stats.memory_since).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}. Messages are encrypted, and you can delete any of them.`
+        : "Every conversation you've had, and the controls to delete it."}
+      action={conversations.length > 0 && (
+        <Button variant="outline" className="text-red-700" onClick={deleteAllMemory} disabled={deletingAll}>
+          {deletingAll ? "Deleting..." : "Delete everything"}
+        </Button>
+      )}
+    >
           {loading ? (
             <div className="flex items-center justify-center py-20">
               <Loader2 className="w-8 h-8 animate-spin text-amber-500" />
             </div>
           ) : conversations.length === 0 ? (
-            <div className="bg-white rounded-3xl p-12 border border-stone-200 text-center">
-              <Brain className="mx-auto mb-4 text-stone-300" size={48} />
-              <h3 className="text-lg font-bold text-stone-900 mb-2">No memories yet</h3>
-              <p className="text-stone-500 mb-6">Start a conversation with Nuravya to build your memory.</p>
-              <Link href="/chat">
-                <Button>Start Chatting</Button>
-              </Link>
-            </div>
+            <Empty title="Nothing to remember yet" action={<Button asChild><Link href="/chat">Start a chat</Link></Button>}>
+              Once you talk to Nuravya, your conversations appear here.
+            </Empty>
           ) : (
             <div className="grid md:grid-cols-3 gap-6">
               {/* Conversation List */}
               <div className="md:col-span-1 space-y-2">
-                <h2 className="text-sm font-bold text-stone-400 uppercase tracking-widest mb-3">Conversations</h2>
+                <h2 className="font-semibold text-night mb-3">Conversations</h2>
                 <div className="space-y-2 max-h-[60vh] overflow-y-auto pr-2">
                   {conversations.map((conv) => (
                     <motion.button
@@ -243,13 +176,13 @@ export default function MemoryPage() {
                               : "Conversation"}
                           </p>
                           <p className="text-xs text-stone-500 mt-0.5">
-                            {conv.message_count} messages · {conv.mode}
+                            {conv.message_count} messages, {conv.mode === "voice" ? "call" : "text"}
                           </p>
                         </div>
                         <div className="flex items-center gap-1">
                           <button
                             onClick={(e) => { e.stopPropagation(); deleteConversation(conv.id); }}
-                            className="p-1.5 rounded-lg text-stone-400 hover:text-red-500 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-all"
+                            className="p-1.5 rounded-lg text-stone-400 hover:text-red-500 hover:bg-red-50 transition-colors"
                           >
                             {deleting === conv.id ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
                           </button>
@@ -263,12 +196,12 @@ export default function MemoryPage() {
 
               {/* Message View */}
               <div className="md:col-span-2">
-                <h2 className="text-sm font-bold text-stone-400 uppercase tracking-widest mb-3">Messages</h2>
-                <div className="bg-white rounded-3xl border border-stone-200 shadow-sm overflow-hidden">
+                <h2 className="font-semibold text-night mb-3">Messages</h2>
+                <div className="bg-white rounded-3xl overflow-hidden">
                   {!selectedConv ? (
                     <div className="p-12 text-center text-stone-400">
                       <MessageSquare className="mx-auto mb-3" size={32} />
-                      <p>Select a conversation to view messages</p>
+                      <p>Choose a conversation to read it</p>
                     </div>
                   ) : messagesLoading ? (
                     <div className="p-12 flex justify-center">
@@ -283,13 +216,13 @@ export default function MemoryPage() {
                         >
                           <div
                             className={`max-w-[80%] p-3 rounded-2xl text-sm ${msg.role === "user"
-                                ? "bg-amber-100 text-stone-900 rounded-tr-sm"
-                                : "bg-stone-100 text-stone-800 rounded-tl-sm"
+                                ? "bg-night text-white rounded-br-md"
+                                : "bg-peach text-night rounded-bl-md"
                               }`}
                           >
                             <p className="whitespace-pre-wrap">{msg.content}</p>
                             {msg.created_at && (
-                              <p className="text-[10px] text-stone-400 mt-1">
+                              <p className="text-xs opacity-75 mt-1">
                                 {new Date(msg.created_at).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
                               </p>
                             )}
@@ -302,9 +235,6 @@ export default function MemoryPage() {
               </div>
             </div>
           )}
-        </div>
-      </div>
-      <Footer />
-    </main>
+    </AppPage>
   );
 }

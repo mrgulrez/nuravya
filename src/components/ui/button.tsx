@@ -4,27 +4,27 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-    "relative isolate inline-flex items-center justify-center overflow-hidden whitespace-nowrap rounded-[0.72rem] bg-[length:0%_100%] bg-no-repeat text-base font-semibold tracking-[-0.01em] transition-[background-size,color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-[length:100%_100%] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/35 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 disabled:bg-[length:0%_100%]",
+    "relative isolate inline-flex items-center justify-center overflow-hidden whitespace-nowrap rounded-full bg-[length:0%_100%] bg-no-repeat text-base font-semibold tracking-[-0.01em] transition-[background-size,color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-[length:100%_100%] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hour focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 disabled:bg-[length:0%_100%]",
     {
         variants: {
             variant: {
                 default:
-                    "bg-[#0E0D0C] [background-image:linear-gradient(#F2811D,#F2811D)] text-white shadow-sm hover:shadow-md",
+                    "bg-night [background-image:linear-gradient(#2C4A92,#2C4A92)] text-white shadow-sm hover:shadow-md",
                 destructive:
                     "bg-red-600 [background-image:linear-gradient(#991B1B,#991B1B)] text-white shadow-sm hover:shadow-md",
                 outline:
-                    "border border-stone-200 bg-white [background-image:linear-gradient(#0E0D0C,#0E0D0C)] text-[#0E0D0C] shadow-sm hover:border-[#0E0D0C] hover:text-white hover:shadow-md",
+                    "border border-stone-200 bg-white [background-image:linear-gradient(#0F1D47,#0F1D47)] text-night shadow-sm hover:border-night hover:text-white hover:shadow-md",
                 secondary:
-                    "bg-stone-100 [background-image:linear-gradient(#F2811D,#F2811D)] text-stone-850 shadow-sm hover:text-white hover:shadow-md",
-                ghost: "bg-transparent [background-image:linear-gradient(#F2811D,#F2811D)] text-stone-700 hover:text-white",
+                    "bg-stone-100 [background-image:linear-gradient(#FFE3C4,#FFE3C4)] text-night shadow-sm hover:shadow-md",
+                ghost: "bg-transparent [background-image:linear-gradient(#FFE3C4,#FFE3C4)] text-stone-700 hover:text-night",
                 link: "overflow-visible rounded-none bg-none text-primary underline-offset-4 hover:bg-[length:0%_100%] hover:underline",
-                white: "bg-white [background-image:linear-gradient(#F2811D,#F2811D)] text-stone-800 shadow-md hover:text-white hover:shadow-lg",
+                white: "bg-white [background-image:linear-gradient(#FFB347,#FFB347)] text-night shadow-md hover:shadow-lg",
             },
             size: {
                 default: "h-12 px-6 py-3",
                 sm: "h-10 px-4 text-sm",
                 lg: "h-14 px-9 text-base",
-                icon: "h-10 w-10 rounded-[0.7rem]",
+                icon: "h-11 w-11",
             },
             animation: {
                 none: "",

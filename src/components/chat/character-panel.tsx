@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Plus, Trash2, Zap, User, Sparkles } from "lucide-react";
-import { apiGet, apiPost, apiDelete } from "@/lib/api";
+import { X, Plus, Trash2, Pencil, Zap, Sparkles } from "lucide-react";
+import { apiGet, apiPost, apiPut, apiDelete } from "@/lib/api";
+import { takeCharacterDraft } from "@/lib/character-draft";
 
 export type Character = {
     id: string;
@@ -17,7 +18,9 @@ export type Character = {
     user_id: string;
 };
 
-const NURAVYA_DEFAULT: Character = {
+const EMPTY_FORM = { name: "", description: "", system_prompt: "", voice_id: "", is_uncapped: false };
+
+export const NURAVYA_DEFAULT: Character = {
     id: "__nuravya__",
     name: "Nuravya",
     description: "Your warm, genuine AI companion. Always here for you.",
@@ -49,14 +52,10 @@ export function CharacterPanel({
     const [characters, setCharacters] = useState<Character[]>([]);
     const [voices, setVoices] = useState<any[]>([]);
     const [showCreate, setShowCreate] = useState(false);
+    const [createError, setCreateError] = useState("");
     const [loading, setLoading] = useState(false);
-    const [form, setForm] = useState({
-        name: "",
-        description: "",
-        system_prompt: "",
-        voice_id: "",
-        is_uncapped: false,
-    });
+    const [form, setForm] = useState(EMPTY_FORM);
+    const [editing, setEditing] = useState<string | null>(null);
 
     const fetchCharacters = useCallback(async () => {
         try {
@@ -71,6 +70,15 @@ export function CharacterPanel({
         try {
             const data = await apiGet<any[]>("/api/voice-settings/voices/presets");
             setVoices(data);
+            // A character designed on the landing page arrives ready to save
+            const draft = takeCharacterDraft();
+            if (draft) {
+                const { previewSrc, ...details } = draft;
+                const voice = data.find(v => v.preview_url === previewSrc) ?? data[0];
+                setForm(f => ({ ...f, ...details, voice_id: voice?.voice_id ?? "" }));
+                setShowCreate(true);
+                return;
+            }
             if (data.length > 0) setForm(f => f.voice_id ? f : ({ ...f, voice_id: data[0].voice_id }));
         } catch (e) {
             console.warn("Could not fetch voices", e);
@@ -84,23 +92,48 @@ export function CharacterPanel({
         }
     }, [isOpen, fetchCharacters, fetchVoices]);
 
+    const closeForm = () => {
+        setForm({ ...EMPTY_FORM, voice_id: voices[0]?.voice_id ?? "" });
+        setEditing(null);
+        setCreateError("");
+        setShowCreate(false);
+    };
+
+    const handleEdit = (character: Character) => {
+        setForm({
+            name: character.name,
+            description: character.description ?? "",
+            system_prompt: character.system_prompt,
+            voice_id: character.voice_id ?? "",
+            is_uncapped: character.is_uncapped,
+        });
+        setEditing(character.id);
+        setCreateError("");
+        setShowCreate(true);
+    };
+
     const handleCreate = async () => {
         if (!form.name.trim() || !form.system_prompt.trim()) return;
         setLoading(true);
+        setCreateError("");
         try {
-            await apiPost("/api/characters", {
+            const details = {
                 name: form.name,
                 description: form.description,
                 system_prompt: form.system_prompt,
                 voice_id: form.voice_id || undefined,
                 is_uncapped: form.is_uncapped,
-                is_public: false,
-            });
-            setForm({ name: "", description: "", system_prompt: "", voice_id: "", is_uncapped: false });
-            setShowCreate(false);
+            };
+            const saved = editing
+                ? await apiPut<Character>(`/api/characters/${editing}`, details)
+                : await apiPost<Character>("/api/characters", { ...details, is_public: false });
+            closeForm();
             await fetchCharacters();
+            // They made this character to talk to it, so go straight there
+            onSelectCharacter(saved);
         } catch (e) {
             console.error("Create character failed", e);
+            setCreateError("That character wasn't saved. Check your connection and try again.");
         } finally {
             setLoading(false);
         }
@@ -151,10 +184,10 @@ export function CharacterPanel({
                         </div>
 
                         {/* Uncapped toggle */}
-                        <div className="px-5 py-3 border-b border-stone-100 bg-gradient-to-r from-purple-50 to-violet-50">
+                        <div className="px-5 py-3 border-b border-stone-100 bg-stone-50">
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2">
-                                    <div className={`p-1.5 rounded-lg ${isUncapped ? "bg-purple-500" : "bg-stone-200"}`}>
+                                    <div className={`p-1.5 rounded-lg ${isUncapped ? "bg-hour" : "bg-stone-200"}`}>
                                         <Zap size={14} className={isUncapped ? "text-white" : "text-stone-500"} />
                                     </div>
                                     <div>
@@ -164,7 +197,7 @@ export function CharacterPanel({
                                 </div>
                                 <button
                                     onClick={() => onToggleUncapped(!isUncapped)}
-                                    className={`relative w-11 h-6 rounded-full transition-colors ${isUncapped ? "bg-purple-500" : "bg-stone-300"}`}
+                                    className={`relative w-11 h-6 rounded-full transition-colors ${isUncapped ? "bg-hour" : "bg-stone-300"}`}
                                 >
                                     <span className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-all ${isUncapped ? "left-6" : "left-1"}`} />
                                 </button>
@@ -186,6 +219,7 @@ export function CharacterPanel({
                                     character={c}
                                     isSelected={selectedCharacter.id === c.id}
                                     onSelect={() => onSelectCharacter(c)}
+                                    onEdit={() => handleEdit(c)}
                                     onDelete={(e) => handleDelete(c.id, e)}
                                 />
                             ))}
@@ -196,20 +230,20 @@ export function CharacterPanel({
                             {!showCreate ? (
                                 <button
                                     onClick={() => setShowCreate(true)}
-                                    className="w-full overflow-hidden flex items-center justify-center gap-2 py-3 rounded-[0.8rem] bg-stone-950 bg-[length:0%_100%] bg-no-repeat [background-image:linear-gradient(#F2811D,#F2811D)] text-white font-semibold text-sm shadow-md transition-[background-size] duration-300 hover:bg-[length:100%_100%]"
+                                    className="w-full overflow-hidden flex items-center justify-center gap-2 py-3 rounded-[0.8rem] bg-stone-950 bg-[length:0%_100%] bg-no-repeat [background-image:linear-gradient(#2C4A92,#2C4A92)] text-white font-semibold text-sm shadow-md transition-[background-size] duration-300 hover:bg-[length:100%_100%]"
                                 >
                                     <Plus size={16} />
-                                    Create Custom Character
+                                    Create a character
                                 </button>
                             ) : (
                                 <div className="space-y-3">
                                     <div className="flex items-center justify-between mb-1">
-                                        <p className="text-sm font-semibold text-stone-700">New Character</p>
-                                        <button onClick={() => setShowCreate(false)} className="text-stone-400 hover:text-stone-600 text-xs">Cancel</button>
+                                        <p className="text-sm font-semibold text-stone-700">{editing ? "Edit character" : "New character"}</p>
+                                        <button onClick={closeForm} className="min-h-11 px-2 text-sm font-semibold text-stone-600 hover:text-stone-900">Cancel</button>
                                     </div>
                                     <input
                                         className="w-full border border-stone-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
-                                        placeholder="Name (e.g. Captain Drake)"
+                                        placeholder="Name"
                                         value={form.name}
                                         onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
                                     />
@@ -221,18 +255,19 @@ export function CharacterPanel({
                                     />
                                     <textarea
                                         className="w-full border border-stone-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100 resize-none"
-                                        placeholder="System prompt — define the character's personality, tone, rules..."
+                                        placeholder="How should they talk to you? For example: patient, asks one question at a time, never lectures."
                                         rows={4}
                                         value={form.system_prompt}
                                         onChange={e => setForm(f => ({ ...f, system_prompt: e.target.value }))}
                                     />
                                     <div className="space-y-1">
-                                        <label className="text-[10px] font-bold text-stone-500 uppercase tracking-tighter ml-1">Assigned Voice</label>
+                                        <label className="text-sm font-semibold text-stone-700">Voice</label>
                                         <select
                                             className="w-full border border-stone-200 rounded-lg px-3 py-2 text-sm outline-none bg-stone-50"
                                             value={form.voice_id}
                                             onChange={e => setForm(f => ({ ...f, voice_id: e.target.value }))}
                                         >
+                                            {form.voice_id && !voices.some(v => v.voice_id === form.voice_id) && <option value={form.voice_id}>Current voice</option>}
                                             {voices.map(v => (
                                                 <option key={v.voice_id} value={v.voice_id}>
                                                     {v.name} ({v.gender || "neutral"})
@@ -241,17 +276,18 @@ export function CharacterPanel({
                                         </select>
                                     </div>
                                     <label className="flex items-center gap-2 cursor-pointer">
-                                        <div className={`relative w-9 h-5 rounded-full transition-colors ${form.is_uncapped ? "bg-purple-500" : "bg-stone-300"}`} onClick={() => setForm(f => ({ ...f, is_uncapped: !f.is_uncapped }))}>
+                                        <div className={`relative w-9 h-5 rounded-full transition-colors ${form.is_uncapped ? "bg-hour" : "bg-stone-300"}`} onClick={() => setForm(f => ({ ...f, is_uncapped: !f.is_uncapped }))}>
                                             <span className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all ${form.is_uncapped ? "left-4" : "left-0.5"}`} />
                                         </div>
                                         <span className="text-xs text-stone-600 font-medium">Enable Uncapped mode for this character</span>
                                     </label>
+                                    {createError && <p role="alert" className="text-sm font-medium text-red-700">{createError}</p>}
                                     <button
                                         onClick={handleCreate}
                                         disabled={loading || !form.name.trim() || !form.system_prompt.trim()}
-                                        className="w-full py-2.5 rounded-lg bg-amber-500 text-white font-semibold text-sm disabled:opacity-50 hover:bg-amber-600 transition-colors"
+                                        className="w-full py-2.5 rounded-lg bg-night text-white font-semibold text-sm disabled:opacity-50 hover:bg-hour transition-colors"
                                     >
-                                        {loading ? "Creating..." : "Create Character"}
+                                        {loading ? "Saving..." : editing ? "Save changes" : "Save character"}
                                     </button>
                                 </div>
                             )}
@@ -267,51 +303,37 @@ function CharacterRow({
     character,
     isSelected,
     onSelect,
+    onEdit,
     onDelete,
     isDefault,
 }: {
     character: Character;
     isSelected: boolean;
     onSelect: () => void;
+    onEdit?: () => void;
     onDelete?: (e: React.MouseEvent) => void;
     isDefault?: boolean;
 }) {
     return (
-        <button
-            onClick={onSelect}
-            className={`w-full flex items-center gap-3 px-4 py-3 transition-colors text-left group ${isSelected ? "bg-amber-50" : "hover:bg-stone-50"}`}
-        >
-            {/* Avatar */}
-            <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${isSelected ? "bg-gradient-to-br from-amber-400 to-orange-500" : "bg-stone-100"}`}>
-                {isDefault
-                    ? <Sparkles size={18} className={isSelected ? "text-white" : "text-stone-500"} />
-                    : <User size={18} className={isSelected ? "text-white" : "text-stone-500"} />
-                }
-            </div>
-            <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-1.5">
-                    <p className={`text-sm font-semibold truncate ${isSelected ? "text-amber-700" : "text-stone-800"}`}>{character.name}</p>
-                    {character.is_uncapped && (
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-600">UNCAPPED</span>
-                    )}
-                </div>
-                {character.description && (
-                    <p className="text-xs text-stone-500 truncate">{character.description}</p>
-                )}
-            </div>
-            <div className="flex items-center gap-1 shrink-0">
-                {!isDefault && onDelete && (
-                    <span
-                        onClick={onDelete}
-                        className="p-1.5 rounded-full opacity-0 group-hover:opacity-100 hover:bg-red-100 hover:text-red-500 text-stone-400 transition-all"
-                    >
-                        <Trash2 size={14} />
+        <div className={`flex items-center pr-2 transition-colors ${isSelected ? "bg-[#DCE6F8]" : "hover:bg-stone-50"}`}>
+            <button type="button" onClick={onSelect} aria-pressed={isSelected} className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-3 pl-4 text-left">
+                <span className={`flex size-10 shrink-0 items-center justify-center rounded-full font-semibold ${isSelected ? "bg-night text-white" : "bg-stone-100 text-night"}`}>
+                    {isDefault ? <Sparkles size={18} aria-hidden="true" /> : <span aria-hidden="true">{character.name.charAt(0).toUpperCase()}</span>}
+                </span>
+                <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-1.5">
+                        <span className="truncate text-sm font-semibold text-night">{character.name}</span>
+                        {character.is_uncapped && <span className="rounded bg-peach px-1.5 py-0.5 text-xs font-semibold text-night">Uncapped</span>}
                     </span>
-                )}
-                {isSelected && <div className="w-2 h-2 rounded-full bg-amber-500 mr-1" />}
-            </div>
-        </button>
+                    {character.description && <span className="block truncate text-sm text-stone-600">{character.description}</span>}
+                </span>
+            </button>
+            {onEdit && (
+                <button type="button" onClick={onEdit} aria-label={`Edit ${character.name}`} className="grid size-11 shrink-0 place-items-center rounded-full text-stone-600 hover:bg-white hover:text-night"><Pencil size={15} aria-hidden="true" /></button>
+            )}
+            {onDelete && (
+                <button type="button" onClick={onDelete} aria-label={`Delete ${character.name}`} className="grid size-11 shrink-0 place-items-center rounded-full text-stone-600 hover:bg-red-100 hover:text-red-700"><Trash2 size={15} aria-hidden="true" /></button>
+            )}
+        </div>
     );
 }
-
-export { NURAVYA_DEFAULT };

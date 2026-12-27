@@ -64,7 +64,7 @@ export function StatusModal({ isOpen, onClose, title, message, variant = "succes
                                     "w-full text-white font-bold h-12 rounded-xl shadow-lg transition-all active:scale-95",
                                     isError
                                         ? "bg-red-500 hover:bg-red-600 shadow-red-200"
-                                        : "bg-amber-500 hover:bg-amber-600 shadow-amber-200"
+                                        : "bg-amber-500 hover:bg-amber-600 "
                                 )}
                             >
                                 {isError ? "Close" : "Got it!"}

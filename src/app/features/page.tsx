@@ -1,113 +1,70 @@
-"use client";
+import { Conversation } from "@/components/landing/ui/conversation"
+import { Heading } from "@/components/landing/ui/heading"
+import { BriefingExample, CallExample, GoalExample, JournalExample, RemindersExample } from "@/components/site/examples"
+import { Block, PublicPage } from "@/components/site/public-page"
 
-import { Footer } from "@/components/layout/footer";
-import { Mic, Brain, Shield, Heart, Sparkles, Zap, Lock, BarChart3, Clock } from "lucide-react";
-import { FEATURES } from "@/lib/site.config";
-import { motion } from "framer-motion";
-import { PageHero } from "@/components/ui/page-hero";
-
-const ICON_MAP: Record<string, any> = {
-  Mic: Mic,
-  Brain: Brain,
-  Sparkles: Sparkles,
-  BarChart3: BarChart3,
-  Clock: Clock,
-  Lock: Lock,
-  Shield: Shield,
-  Heart: Heart,
-};
+/** The order is the story: one day, from waking up to writing it down. */
+const DAY = [
+    {
+        time: "7:30 AM",
+        title: "Start with where you left off",
+        text: "Open the app to a short briefing drawn from your goals, reminders and recent conversations. No blank screen, and no explaining yourself again.",
+        example: <BriefingExample />,
+    },
+    {
+        time: "1 PM",
+        title: "Say it once, and it keeps track",
+        text: "Mention something you want to do and Nuravya can save it as a goal or a reminder. You can add, finish or remove them yourself at any time.",
+        example: <div className="grid gap-4"><GoalExample /><RemindersExample /></div>,
+    },
+    {
+        time: "6 PM",
+        title: "Call when typing is too much",
+        text: "Talk out loud, the way you would on the phone. Your companion brings the same memories to the call. Voice calls are part of Core and Pro.",
+        example: <CallExample />,
+    },
+    {
+        time: "9 PM",
+        title: "Pick who you talk to",
+        text: "Create a character with its own name, personality and voice. A patient listener for tonight, a blunt coach for Monday.",
+        example: (
+            <Conversation
+                lines={[
+                    { from: "you", text: "Be honest. Am I avoiding this?" },
+                    { from: "nuravya", text: "A little. You've mentioned that email three times this week. Want to write it together?" },
+                ]}
+            />
+        ),
+    },
+    {
+        time: "11 PM",
+        title: "Wake up to a page you didn't write",
+        text: "At night, the day's conversations become a short journal entry. On Core and Pro, insights also show how your mood has moved over the week.",
+        example: <JournalExample />,
+    },
+]
 
 export default function FeaturesPage() {
-  return (
-    <main className="min-h-screen bg-[#FFFBEB] flex flex-col font-sans">
-      <PageHero
-        eyebrow="Capabilities"
-        title={<>Less like a chatbot. <span className="text-[#F2811D]">More like continuity.</span></>}
-        description={<>Voice, consent-based memory, reflection, and companion styles work together so every conversation can begin with context—not a blank screen.</>}
-      />
-      <div className="flex-grow py-20 px-4 md:px-6">
-        <div className="container mx-auto max-w-6xl">
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-20">
-            {FEATURES.map((feature, i) => {
-              const Icon = ICON_MAP[feature.icon] || Zap;
-              return (
-                <motion.div
-                  key={feature.id}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: i * 0.1 }}
-                  className="bg-white p-8 rounded-[2.5rem] border border-stone-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
-                >
-                  <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-6 shadow-sm border border-stone-50 bg-${feature.badgeColor === 'rose' ? 'rose-50' : feature.badgeColor === 'purple' ? 'purple-50' : feature.badgeColor === 'blue' ? 'blue-50' : feature.badgeColor === 'emerald' ? 'emerald-50' : 'amber-50'}`}>
-                    <Icon className={`h-7 w-7 text-${feature.badgeColor === 'rose' ? 'rose-500' : feature.badgeColor === 'purple' ? 'purple-500' : feature.badgeColor === 'blue' ? 'blue-500' : feature.badgeColor === 'emerald' ? 'emerald-500' : 'amber-500'}`} />
-                  </div>
-                  <div className="flex items-center gap-2 mb-3">
-                    <h2 className="text-xl font-bold text-stone-900">{feature.title}</h2>
-                  </div>
-                  <p className="text-stone-500 leading-relaxed mb-6 text-sm">
-                    {feature.description}
-                  </p>
-                  <div className="pt-6 border-t border-stone-50 mt-auto flex items-center justify-between">
-                    <span className="text-[10px] uppercase font-black tracking-widest text-stone-400">{feature.stat.label}</span>
-                    <span className="text-sm font-bold text-stone-900">{feature.stat.value}</span>
-                  </div>
-                </motion.div>
-              );
-            })}
-          </div>
-
-          <div className="max-w-4xl mx-auto rounded-[3rem] overflow-hidden bg-stone-900 text-white p-12 md:p-16 relative">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/10 blur-[80px] -z-0" />
-            <div className="relative z-10 grid md:grid-cols-2 gap-12 items-center">
-              <div>
-                <h2 className="text-3xl font-bold font-heading mb-6 tracking-tight">Daily Chat Reminders</h2>
-                <p className="text-stone-400 text-lg leading-relaxed mb-8">
-                  Set personal milestones or just receive a gentle morning check-in. Our scalable notification system works across Web and Android, keeping you connected without being intrusive.
-                </p>
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0">
-                      <Zap size={14} />
-                    </div>
-                    <span className="text-sm">Scalable Node.js Scheduler</span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <div className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0">
-                      <Zap size={14} />
-                    </div>
-                    <span className="text-sm">Native Android Push Notifications</span>
-                  </div>
-                </div>
-              </div>
-              <div className="bg-stone-800/50 border border-stone-700 rounded-3xl p-8 backdrop-blur-xl">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-10 h-10 rounded-full bg-amber-500 flex items-center justify-center">
-                    <Mic size={18} className="text-stone-950" />
-                  </div>
-                  <div>
-                    <div className="text-xs font-bold text-amber-500 uppercase tracking-widest">Morning Brief</div>
-                    <div className="text-white font-bold text-sm leading-none">Ready for your day?</div>
-                  </div>
-                </div>
-                <div className="space-y-3">
-                  <div className="h-2 w-full bg-stone-700/50 rounded-full overflow-hidden">
-                    <div className="h-full w-3/4 bg-amber-500/30" />
-                  </div>
-                  <div className="h-2 w-2/3 bg-stone-700/50 rounded-full overflow-hidden">
-                    <div className="h-full w-1/2 bg-amber-500/30" />
-                  </div>
-                </div>
-                <div className="mt-8 pt-6 border-t border-stone-700 flex justify-between gap-4">
-                  <div className="h-10 flex-1 bg-stone-700 rounded-xl" />
-                  <div className="h-10 flex-1 bg-amber-500 rounded-xl" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <Footer />
-    </main>
-  );
+    return (
+        <PublicPage
+            title="One day with Nuravya."
+            description="The easiest way to explain what it does is to follow it from morning to night. The conversations and names here are examples."
+            invitation="Your day could start with a hello."
+        >
+            <Block>
+                <ol className="flex flex-col gap-24 md:gap-32">
+                    {DAY.map((moment) => (
+                        <li key={moment.time} className="grid items-center gap-8 lg:grid-cols-[1fr_1.1fr] lg:gap-24">
+                            <div>
+                                <p className="mb-3 text-lg font-semibold text-hour">{moment.time}</p>
+                                <Heading className="max-w-[16ch] md:text-[clamp(2rem,3.4vw,3rem)]">{moment.title}</Heading>
+                                <p className="mt-5 max-w-[48ch] text-lg leading-relaxed text-night/80">{moment.text}</p>
+                            </div>
+                            <div className="rounded-[2rem] bg-[#DCE6F8] p-5 md:p-10">{moment.example}</div>
+                        </li>
+                    ))}
+                </ol>
+            </Block>
+        </PublicPage>
+    )
 }

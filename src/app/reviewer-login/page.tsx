@@ -20,7 +20,7 @@ export default function ReviewerLoginPage() {
         setError("");
 
         try {
-            const apiBase = process.env.NEXT_PUBLIC_API_URL || "https://backend.enord.in";
+            const apiBase = process.env.NEXT_PUBLIC_API_URL || "https://api.nuravya.com";
             const response = await fetch(`${apiBase}/api/users/reviewer-session`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -41,12 +41,12 @@ export default function ReviewerLoginPage() {
     };
 
     return (
-        <main className="min-h-screen bg-[#FFFBEB] flex items-center justify-center p-4">
+        <main className="min-h-screen bg-day flex items-center justify-center p-4">
             <div className="w-full max-w-md">
                 <div className="bg-white rounded-[2rem] border border-stone-200 shadow-xl overflow-hidden">
                     {/* Header */}
                     <div className="bg-stone-50 px-8 py-10 text-center border-b border-stone-100">
-                        <div className="w-16 h-16 bg-amber-500 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg shadow-amber-200">
+                        <div className="w-16 h-16 bg-amber-500 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg ">
                             <Shield className="text-white" size={32} />
                         </div>
                         <h1 className="text-2xl font-bold text-stone-900 mb-2">Reviewer Access</h1>
@@ -62,7 +62,7 @@ export default function ReviewerLoginPage() {
                         )}
 
                         <div className="space-y-2">
-                            <label className="text-xs font-bold text-stone-500 uppercase tracking-widest ml-1">
+                            <label className="text-xs font-bold text-stone-500 ml-1">
                                 Email Address
                             </label>
                             <div className="relative">
@@ -78,7 +78,7 @@ export default function ReviewerLoginPage() {
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-xs font-bold text-stone-500 uppercase tracking-widest ml-1">
+                            <label className="text-xs font-bold text-stone-500 ml-1">
                                 Password
                             </label>
                             <div className="relative">
@@ -111,7 +111,7 @@ export default function ReviewerLoginPage() {
 
                     {/* Footer */}
                     <div className="px-8 py-6 bg-stone-50 border-t border-stone-100 text-center">
-                        <p className="text-[11px] text-stone-400 leading-relaxed uppercase tracking-tighter">
+                        <p className="text-sm text-stone-400 leading-relaxed tracking-tighter">
                             Secure Access Point for {BRAND.name} Version 1.0.0<br />
                             System ID: NRV-REVIEW-PROD
                         </p>

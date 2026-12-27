@@ -5,7 +5,7 @@ export type ChatMessage = {
     time: string;
 };
 
-export const SESSION_ID = `session_${Date.now()}`;
+export const newSessionId = () => `session_${Date.now()}`;
 
 export const CHAT_SUGGESTIONS = [
     "Help me sort out what I am feeling right now.",

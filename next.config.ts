@@ -8,6 +8,12 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  // The blog and careers pages were removed; keep old links working on the web.
+  ...(process.env.CAPACITOR_BUILD === 'true' ? {} : {
+    async redirects() {
+      return ["/blog", "/careers"].map((source) => ({ source, destination: "/about", permanent: false }));
+    },
+  }),
   async headers() {
     return [
       {

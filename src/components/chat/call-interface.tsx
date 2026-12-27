@@ -30,7 +30,7 @@ import { Filesystem, Directory } from "@capacitor/filesystem";
 import { Share } from "@capacitor/share";
 import lamejs from "@breezystack/lamejs";
 
-export function CallInterface({ onEndCall, onNotice }: { onEndCall: (durationSeconds?: number) => void; onNotice: (notice: { title: string; message: string }) => void }) {
+export function CallInterface({ characterName, onEndCall, onNotice }: { characterName?: string; onEndCall: (durationSeconds?: number) => void; onNotice: (notice: { title: string; message: string }) => void }) {
     const { state: assistantState, audioTrack: assistantAudioTrack } = useVoiceAssistant();
     const { localParticipant } = useLocalParticipant();
     const participants = useParticipants();
@@ -367,11 +367,14 @@ export function CallInterface({ onEndCall, onNotice }: { onEndCall: (durationSec
             <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-amber-500/15 blur-[120px] rounded-full pointer-events-none" />
 
             <div className="flex flex-col items-center pt-20 gap-4 relative z-10 w-full">
-                <span className="text-stone-400 text-sm font-medium uppercase tracking-widest">
+                <span className="text-stone-400 text-sm font-medium">
                     {isRinging ? "Calling..." : isConnected ? "Connected" : "Disconnected"}
                 </span>
                 <div className="flex flex-col items-center gap-2">
                     <div className="w-20 h-20 rounded-2xl overflow-hidden bg-white/10 shadow-lg shadow-black/30 flex items-center justify-center">
+                        {characterName ? (
+                            <span className="text-3xl font-semibold text-white">{characterName.charAt(0).toUpperCase()}</span>
+                        ) : (
                         <Image
                             src="/images/NuravyaLogo.png"
                             alt="Nuravya"
@@ -379,8 +382,9 @@ export function CallInterface({ onEndCall, onNotice }: { onEndCall: (durationSec
                             height={80}
                             className="w-full h-full object-contain p-2"
                         />
+                        )}
                     </div>
-                    <h2 className="text-white text-4xl font-bold tracking-tight">Nuravya</h2>
+                    <h2 className="text-white text-4xl font-bold tracking-tight">{characterName ?? "Nuravya"}</h2>
                 </div>
                 {isConnected && (
                     <div className="flex flex-col items-center gap-1">
@@ -407,7 +411,7 @@ export function CallInterface({ onEndCall, onNotice }: { onEndCall: (durationSec
                     <motion.div className="relative">
                         <motion.div animate={{ scale: [1, 1.3, 1], opacity: [0.5, 0, 0.5] }} transition={{ repeat: Infinity, duration: 2 }} className="absolute -inset-8 rounded-full bg-amber-500/20" />
                         <motion.div animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0, 0.3] }} transition={{ repeat: Infinity, duration: 2, delay: 0.3 }} className="absolute -inset-16 rounded-full bg-amber-500/10" />
-                        <div className="w-32 h-32 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-2xl shadow-amber-500/30">
+                        <div className="w-32 h-32 rounded-full bg-white/15 flex items-center justify-center shadow-2xl ">
                             <PhoneCall size={48} className="text-white" />
                         </div>
                     </motion.div>
@@ -450,7 +454,7 @@ export function CallInterface({ onEndCall, onNotice }: { onEndCall: (durationSec
                         <button
                             onClick={handleMicToggle}
                             className={`w-14 h-14 justify-center items-center rounded-full flex transition-all ${isMicEnabled
-                                ? "bg-amber-500 text-white shadow-lg shadow-amber-500/30"
+                                ? "bg-white text-night shadow-lg"
                                 : "bg-stone-700/50 text-stone-400 border border-stone-600"
                                 }`}
                             title={isMicEnabled ? "Mute Microphone" : "Unmute Microphone"}

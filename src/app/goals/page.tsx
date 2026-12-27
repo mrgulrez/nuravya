@@ -2,22 +2,14 @@
 
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
-    ChevronLeft, 
-    Target, 
-    Plus, 
-    Calendar, 
-    CheckCircle2, 
-    Clock, 
-    Trash2,
-    Zap
-} from "lucide-react";
-import Link from "next/link";
+import { Check, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/auth-provider";
 import { apiGet, apiPost, apiPut, apiDelete } from "@/lib/api";
 import { format } from "date-fns";
+import { AppPage, Empty, Loading, Notice } from "@/components/site/app-page";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 interface Goal {
     id: string;
@@ -34,6 +26,7 @@ export default function GoalsPage() {
     const router = useRouter();
     const [goals, setGoals] = useState<Goal[]>([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState("");
     const [showNewGoal, setShowNewGoal] = useState(false);
     
     // New Goal Form
@@ -43,6 +36,19 @@ export default function GoalsPage() {
         target_date: ""
     });
 
+    const fetchGoals = async () => {
+        setError("");
+        try {
+            const data = await apiGet<Goal[]>("/api/goals");
+            setGoals(data || []);
+        } catch (error) {
+            console.error("Failed to fetch goals:", error);
+            setError("Your goals didn't load.");
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
     // The ID token only exists once auth has finished loading
     useEffect(() => {
         if (authLoading) return;
@@ -50,28 +56,19 @@ export default function GoalsPage() {
         else router.push("/");
     }, [authLoading, user, router]);
 
-    const fetchGoals = async () => {
-        try {
-            const data = await apiGet<Goal[]>("/api/goals");
-            setGoals(data || []);
-        } catch (error) {
-            console.error("Failed to fetch goals:", error);
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
     const handleCreateGoal = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!newGoal.title) return;
 
         try {
-            await apiPost("/api/goals", newGoal);
+            // An empty date is not a date; leave it out
+            await apiPost("/api/goals", { ...newGoal, target_date: newGoal.target_date || undefined });
             setNewGoal({ title: "", description: "", target_date: "" });
             setShowNewGoal(false);
             fetchGoals();
         } catch (error) {
             console.error("Failed to create goal:", error);
+            setError("That goal wasn't saved. Try again.");
         }
     };
 
@@ -81,16 +78,18 @@ export default function GoalsPage() {
             fetchGoals();
         } catch (error) {
             console.error("Failed to complete goal:", error);
+            setError("That goal wasn't updated. Try again.");
         }
     };
 
     const handleDelete = async (id: string) => {
-        if (!confirm("Are you sure you want to abandon this goal?")) return;
+        if (!confirm("Remove this goal?")) return;
         try {
             await apiDelete(`/api/goals/${id}`);
             fetchGoals();
         } catch (error) {
             console.error("Failed to delete goal:", error);
+            setError("That goal wasn't removed. Try again.");
         }
     };
 
@@ -104,175 +103,79 @@ export default function GoalsPage() {
     };
 
     return (
-        <div className="min-h-screen bg-stone-50 text-stone-900 font-sans pb-20">
-            {/* Header */}
-            <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-stone-200 px-4 py-4 sm:px-6">
-                <div className="max-w-3xl mx-auto flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                        <Link href="/chat" className="p-2 -ml-2 text-stone-500 hover:text-stone-900 transition-colors">
-                            <ChevronLeft size={24} />
-                        </Link>
-                        <h1 className="text-xl font-heading font-bold tracking-tight">Active Goals</h1>
-                    </div>
-                    <Button
-                        type="button"
-                        size="icon"
-                        aria-label="Create a new goal"
-                        onClick={() => setShowNewGoal(true)}
-                        className="bg-amber-500 text-stone-950 shadow-lg shadow-amber-200"
-                    >
-                        <Plus size={20} />
-                    </Button>
-                </div>
-            </header>
+        <AppPage
+            title="Goals"
+            description="The things you said you wanted to do. Nuravya can save them from a chat, or you can add one here."
+            action={<Button onClick={() => setShowNewGoal(true)}><Plus size={18} aria-hidden="true" className="mr-2" />Add a goal</Button>}
+        >
+            {error && <Notice onRetry={fetchGoals}>{error}</Notice>}
 
-            <main className="max-w-3xl mx-auto px-4 py-8">
-                {/* Stats Summary */}
-                <div className="grid grid-cols-2 gap-4 mb-8">
-                    <div className="bg-gradient-to-br from-amber-500 to-orange-600 rounded-3xl p-6 text-white shadow-lg shadow-amber-100">
-                        <div className="flex items-center gap-2 mb-2 opacity-80">
-                            <Target size={18} />
-                            <span className="text-xs font-bold uppercase tracking-widest">Active</span>
-                        </div>
-                        <div className="text-3xl font-bold">{goals.length}</div>
-                        <div className="text-xs mt-1 opacity-70">Focusing on these</div>
-                    </div>
-                    <div className="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm">
-                        <div className="flex items-center gap-2 mb-2 text-stone-400">
-                            <Zap size={18} />
-                            <span className="text-xs font-bold uppercase tracking-widest">Consistency</span>
-                        </div>
-                        <div className="text-3xl font-bold text-stone-700">85%</div>
-                        <div className="text-xs mt-1 text-stone-500">Last 7 days</div>
-                    </div>
-                </div>
-
-                {isLoading ? (
-                    <div className="flex flex-col items-center justify-center py-20 gap-4">
-                        <div className="w-8 h-8 border-4 border-amber-200 border-t-amber-500 rounded-full animate-rotate" />
-                        <p className="text-stone-500 font-medium">Tracking your progress...</p>
-                    </div>
-                ) : goals.length === 0 ? (
-                    <div className="text-center py-16 bg-white rounded-3xl border border-stone-200 shadow-sm px-6">
-                        <div className="w-16 h-16 bg-amber-50 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <Target className="text-amber-500" size={32} />
-                        </div>
-                        <h3 className="text-lg font-bold mb-2">Dream something big</h3>
-                        <p className="text-stone-500 max-w-xs mx-auto mb-6">
-                            You haven't set any goals yet. I can help you stay accountable and motivated.
-                        </p>
-                        <button 
-                            onClick={() => setShowNewGoal(true)}
-                            className="bg-amber-100 text-amber-700 px-6 py-2.5 rounded-full font-bold text-sm hover:bg-amber-200 transition-colors"
-                        >
-                            Set a Goal
-                        </button>
-                    </div>
-                ) : (
-                    <div className="flex flex-col gap-4">
-                        {goals.map((goal, index) => {
-                            const daysLeft = getRemainingDays(goal.target_date);
-                            return (
-                                <motion.div 
-                                    key={goal.id}
-                                    initial={{ opacity: 0, x: -10 }}
-                                    animate={{ opacity: 1, x: 0 }}
-                                    transition={{ delay: index * 0.05 }}
-                                    className="bg-white rounded-3xl border border-stone-200 shadow-sm p-5 hover:border-amber-200 transition-colors"
-                                >
-                                    <div className="flex items-start justify-between">
-                                        <div className="flex-1">
-                                            <h3 className="font-bold text-lg text-stone-900 mb-1">{goal.title}</h3>
-                                            {goal.description && (
-                                                <p className="text-stone-500 text-sm mb-4 line-clamp-2">{goal.description}</p>
-                                            )}
-                                            
-                                            <div className="flex flex-wrap gap-4">
-                                                {goal.target_date && (
-                                                    <div className={`flex items-center gap-1.5 text-xs font-bold ${daysLeft !== null && daysLeft < 0 ? 'text-rose-500' : 'text-stone-400'}`}>
-                                                        <Calendar size={14} />
-                                                        {format(new Date(goal.target_date), "MMM d, yyyy")}
-                                                        {daysLeft !== null && (
-                                                            <span className="ml-1 opacity-60">
-                                                                ({daysLeft < 0 ? 'Overdue' : `${daysLeft}d left`})
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                )}
-                                                <div className="flex items-center gap-1.5 text-xs font-bold text-stone-400">
-                                                    <Clock size={14} />
-                                                    Started {format(new Date(goal.created_at), "MMM d")}
-                                                </div>
-                                            </div>
-                                        </div>
-                                        
-                                        <div className="flex flex-col gap-2">
-                                            <button 
-                                                onClick={() => handleComplete(goal.id)}
-                                                className="w-10 h-10 rounded-full bg-stone-50 text-stone-400 hover:bg-green-50 hover:text-green-500 flex items-center justify-center transition-colors"
-                                                title="Complete Target"
-                                            >
-                                                <CheckCircle2 size={22} />
-                                            </button>
-                                            <button 
-                                                onClick={() => handleDelete(goal.id)}
-                                                className="w-10 h-10 rounded-full bg-stone-50 text-stone-400 hover:bg-rose-50 hover:text-rose-500 flex items-center justify-center transition-colors"
-                                                title="Abandon Goal"
-                                            >
-                                                <Trash2 size={18} />
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                    {/* Progress Bar (Simulated based on notes) */}
-                                    <div className="mt-6">
-                                        <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-stone-400 mb-2">
-                                            <span>Progress</span>
-                                            <span>{Math.min(100, (goal.progress_notes.length * 20) + 10)}%</span>
-                                        </div>
-                                        <div className="h-2 w-full bg-stone-100 rounded-full overflow-hidden">
-                                            <motion.div 
-                                                initial={{ width: 0 }}
-                                                animate={{ width: `${Math.min(100, (goal.progress_notes.length * 20) + 10)}%` }}
-                                                className="h-full bg-amber-400 rounded-full"
-                                            />
-                                        </div>
-                                    </div>
-                                </motion.div>
-                            );
-                        })}
-                    </div>
-                )}
-            </main>
+            {isLoading ? (
+                <Loading label="Getting your goals..." />
+            ) : goals.length === 0 && !error ? (
+                <Empty title="Nothing here yet" action={<Button onClick={() => setShowNewGoal(true)}>Add your first goal</Button>}>
+                    Start small. Something you could finish this month is a good first goal.
+                </Empty>
+            ) : (
+                <ul className="flex flex-col gap-4">
+                    {goals.map((goal) => {
+                        const daysLeft = getRemainingDays(goal.target_date);
+                        const lastNote = goal.progress_notes.at(-1);
+                        return (
+                            <li key={goal.id} className="flex items-start justify-between gap-5 rounded-3xl bg-white p-6 md:p-8">
+                                <div>
+                                    <h2 className="font-heading text-xl font-semibold md:text-2xl">{goal.title}</h2>
+                                    {goal.description && <p className="mt-2 max-w-[56ch] leading-relaxed text-night/80">{goal.description}</p>}
+                                    <p className={cn("mt-4", daysLeft !== null && daysLeft < 0 ? "font-semibold text-red-700" : "text-night/70")}>
+                                        {goal.target_date
+                                            ? `By ${format(new Date(goal.target_date), "d MMMM yyyy")}${daysLeft === null ? "" : daysLeft < 0 ? ", date has passed" : daysLeft === 0 ? ", today" : `, ${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`}`
+                                            : `Started ${format(new Date(goal.created_at), "d MMMM")}`}
+                                    </p>
+                                    {lastNote && <p className="mt-2 text-night/70">Last note: “{lastNote.note}”</p>}
+                                </div>
+                                <div className="flex shrink-0 flex-col gap-2">
+                                    <button type="button" onClick={() => handleComplete(goal.id)} aria-label={`Mark "${goal.title}" as done`} title="Mark as done" className="grid size-11 place-items-center rounded-full bg-night text-white transition-colors hover:bg-hour">
+                                        <Check size={20} aria-hidden="true" />
+                                    </button>
+                                    <button type="button" onClick={() => handleDelete(goal.id)} aria-label={`Remove "${goal.title}"`} title="Remove" className="grid size-11 place-items-center rounded-full text-night/60 transition-colors hover:bg-red-50 hover:text-red-700">
+                                        <Trash2 size={18} aria-hidden="true" />
+                                    </button>
+                                </div>
+                            </li>
+                        );
+                    })}
+                </ul>
+            )}
 
             {/* New Goal Modal */}
             <AnimatePresence>
                 {showNewGoal && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/40 backdrop-blur-sm">
                         <motion.div 
+                            role="dialog" aria-modal="true" aria-label="Add a goal"
                             initial={{ scale: 0.9, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
                             exit={{ scale: 0.9, opacity: 0 }}
                             className="w-full max-w-sm bg-white rounded-[2.5rem] p-8 shadow-2xl"
                         >
-                            <h2 className="text-2xl font-heading font-bold mb-6">Set a New Goal</h2>
+                            <h2 className="text-2xl font-heading font-bold mb-6">Add a goal</h2>
                             <form onSubmit={handleCreateGoal} className="flex flex-col gap-5">
                                 <div className="space-y-1.5">
-                                    <label className="text-xs font-bold uppercase tracking-widest text-stone-400 ml-1">Title</label>
-                                    <input 
+                                    <label htmlFor="goal-title" className="mb-1 block font-semibold text-night">What do you want to do?</label>
+                                    <input id="goal-title" 
                                         autoFocus
                                         required
                                         type="text" 
-                                        placeholder="What do you want to achieve?"
+                                        placeholder="Run 5k without stopping"
                                         className="w-full bg-stone-50 border border-stone-200 rounded-2xl px-5 py-3 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:bg-white transition-all text-stone-800 font-medium"
                                         value={newGoal.title}
                                         onChange={e => setNewGoal({...newGoal, title: e.target.value})}
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className="text-xs font-bold uppercase tracking-widest text-stone-400 ml-1">Detail (Optional)</label>
-                                    <textarea 
-                                        placeholder="Add some details or motivation..."
+                                    <label htmlFor="goal-details" className="mb-1 block font-semibold text-night">Details (optional)</label>
+                                    <textarea id="goal-details" 
+                                        placeholder="Why it matters to you"
                                         rows={3}
                                         className="w-full bg-stone-50 border border-stone-200 rounded-2xl px-5 py-3 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:bg-white transition-all text-stone-800 font-medium resize-none"
                                         value={newGoal.description}
@@ -280,8 +183,8 @@ export default function GoalsPage() {
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className="text-xs font-bold uppercase tracking-widest text-stone-400 ml-1">Target Date</label>
-                                    <input 
+                                    <label htmlFor="goal-date" className="mb-1 block font-semibold text-night">Finish by (optional)</label>
+                                    <input id="goal-date" 
                                         type="date" 
                                         className="w-full bg-stone-50 border border-stone-200 rounded-2xl px-5 py-3 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:bg-white transition-all text-stone-800 font-medium"
                                         value={newGoal.target_date}
@@ -298,9 +201,9 @@ export default function GoalsPage() {
                                     </button>
                                     <button 
                                         type="submit"
-                                        className="flex-1 bg-amber-500 text-white px-6 py-3 rounded-2xl font-bold hover:bg-amber-600 shadow-lg shadow-amber-200 active:scale-95 transition-all"
+                                        className="flex-1 bg-night text-white px-6 py-3 rounded-2xl font-bold hover:bg-hour shadow-lg active:scale-95 transition-all"
                                     >
-                                        Start Goal
+                                        Save goal
                                     </button>
                                 </div>
                             </form>
@@ -308,6 +211,6 @@ export default function GoalsPage() {
                     </div>
                 )}
             </AnimatePresence>
-        </div>
+        </AppPage>
     );
 }

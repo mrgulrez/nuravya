@@ -7,7 +7,7 @@ import { auth } from "@/lib/firebase";
 /** Where a Play reviewer's short-lived session token is kept. */
 export const REVIEWER_SESSION_KEY = "REVIEWER_SESSION";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "https://backend.enord.in";
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "https://api.nuravya.com";
 
 /**
  * Get the current user's Firebase ID token (auto-refreshes if expired).

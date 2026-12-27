@@ -5,27 +5,61 @@
   --color-foreground: var(--foreground);
 
   /* Custom Colors */
-  --color-primary: #F2811D;
+  --color-primary: #FF8C42;
   --color-primary-foreground: #FFFFFF;
 
-  --color-secondary: #0E0D0C;
+  --color-secondary: #0F1D47;
   --color-secondary-foreground: #FFFFFF;
 
   --color-accent: #86EFAC;
   /* green-300 */
   --color-accent-foreground: #000000;
 
-  --color-muted: #F5F5F3;
-  --color-muted-foreground: #6B6B68;
+  --color-muted: #ECF1FB;
+  --color-muted-foreground: #55658F;
 
   --color-card: #FFFFFF;
-  --color-card-foreground: #0E0D0C;
+  --color-card-foreground: #0F1D47;
 
-  --color-border: #E8E3D3;
+  --color-border: #D9E2F4;
 
-  /* Fonts */
-  --font-sans: var(--font-inter);
-  --font-heading: var(--font-outfit);
+  /* Sky palette, used by the landing page */
+  --color-abyss: #050B24;
+  --color-night: #0F1D47;
+  --color-peach: #FFE3C4;
+  --color-hour: #3A5AA5;
+  --color-day: #F3F6FD;
+  --color-glow: #FFB347;
+  --color-ember: #FF8C42;
+
+  /* The app was written with Tailwind's stone and amber ramps. Tuning the ramps
+     here moves every screen to the sky palette without touching each class. */
+  --color-stone-50: #F7F9FE;
+  --color-stone-100: #ECF1FB;
+  --color-stone-200: #D9E2F4;
+  --color-stone-300: #B9C6E2;
+  --color-stone-400: #5F6E98;
+  --color-stone-500: #51608B;
+  --color-stone-600: #41517C;
+  --color-stone-700: #2D3D69;
+  --color-stone-800: #1C2C59;
+  --color-stone-900: #0F1D47;
+  --color-stone-950: #0A1435;
+  --color-amber-50: #FFF6EA;
+  --color-amber-100: #FFE9D0;
+  --color-amber-200: #FFD6A8;
+  --color-amber-300: #FFC27D;
+  --color-amber-400: #FFB347;
+  --color-amber-500: #FF8C42;
+  --color-amber-600: #B5500F;
+  --color-amber-700: #8F3D09;
+  --color-orange-50: #FFF6EA;
+  --color-orange-500: #FF8C42;
+  --color-orange-600: #B5500F;
+
+  /* One family. Headings use its width axis for a voice of their own. */
+  --font-sans: var(--font-landing);
+  --font-heading: var(--font-landing);
 
   /* Animations */
   --animate-text-gradient: text-gradient 1.5s linear infinite;
@@ -60,19 +94,19 @@
 }
 
 :root {
-  --background: #F7F1DC;
-  --foreground: #0E0D0C;
-  --canvas: #F7F1DC;
-  --canvas-soft: #FFFBF0;
-  --ink: #11100F;
-  --ink-soft: #57534E;
-  --brand: #F2811D;
-  --brand-bright: #FF9A3C;
-  --line: rgba(120, 113, 108, 0.18);
+  --background: #F3F6FD;
+  --foreground: #0F1D47;
+  --canvas: #F3F6FD;
+  --canvas-soft: #F7F9FE;
+  --ink: #0F1D47;
+  --ink-soft: #41517C;
+  --brand: #FF8C42;
+  --brand-bright: #FFB347;
+  --line: rgba(15, 29, 71, 0.14);
   --glass: rgba(255, 255, 255, 0.68);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --shadow-soft: 0 24px 80px -36px rgba(28, 25, 23, 0.28);
-  --shadow-lift: 0 32px 90px -40px rgba(28, 25, 23, 0.38);
+  --shadow-soft: 0 24px 80px -36px rgba(15, 29, 71, 0.28);
+  --shadow-lift: 0 32px 90px -40px rgba(15, 29, 71, 0.38);
 }
 
 html {
@@ -81,15 +115,25 @@ html {
 }
 
 body {
-  background:
-    radial-gradient(circle at 88% 4%, rgba(255, 179, 92, 0.16), transparent 28rem),
-    var(--background);
+  background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
   overflow-x: hidden;
 }
 
 h1, h2, h3 {
+  text-wrap: balance;
+}
+
+.font-heading {
+  font-stretch: 112%;
+  letter-spacing: -0.03em;
+}
+
+.landing-display {
+  font-stretch: 112%;
+  font-weight: 640;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
@@ -118,7 +162,7 @@ p {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  color: #A64B0A;
+  color: #B5500F;
   font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.2em;
@@ -127,15 +171,15 @@ p {
 }
 
 ::selection {
-  background: rgba(242, 129, 29, 0.24);
-  color: #1c1917;
+  background: rgba(255, 140, 66, 0.24);
+  color: #0F1D47;
 }
 
 /* ─── Phase 1: Standardized Surface Utilities & Glass Specification ─── */
 
 .surface-solid {
   background-color: #FFFFFF;
-  border: 1px solid #E8E3D3;
+  border: 1px solid #D9E2F4;
   box-shadow: 0 4px 20px -2px rgba(14, 13, 12, 0.04);
 }
 
@@ -149,7 +193,7 @@ p {
 
 .glass-panel {
   background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.82), rgba(255, 251, 240, 0.56));
+    linear-gradient(135deg, rgba(255, 255, 255, 0.82), rgba(243, 246, 253, 0.7));
   border: 1px solid rgba(255, 255, 255, 0.78);
   box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(24px) saturate(135%);
@@ -165,7 +209,7 @@ p {
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(135deg, rgba(255,255,255,.95), rgba(242,129,29,.28), rgba(255,255,255,.35));
+  background: linear-gradient(135deg, rgba(255,255,255,.95), rgba(255,140,66,.2), rgba(255,255,255,.35));
   content: "";
   pointer-events: none;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -175,7 +219,7 @@ p {
 
 @supports not (backdrop-filter: blur(1px)) {
   .glass-warm {
-    background: rgba(255, 251, 240, 0.96);
+    background: rgba(247, 249, 254, 0.96);
   }
 }
 
@@ -197,7 +241,7 @@ p {
 /* ─── Accessibility Focus Ring & Reduced Motion Controls ─── */
 
 :focus-visible {
-  outline: 2px solid #F2811D;
+  outline: 2px solid #D96A1B;
   outline-offset: 3px;
   border-radius: 6px;
 }
@@ -206,8 +250,8 @@ input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
   outline: none;
-  border-color: #F2811D;
-  box-shadow: 0 0 0 3px rgba(242, 129, 29, 0.2);
+  border-color: #D96A1B;
+  box-shadow: 0 0 0 3px rgba(255, 140, 66, 0.2);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -245,7 +289,7 @@ select:focus-visible {
   position: fixed;
   top: 0; left: 0; right: 0;
   height: env(safe-area-inset-top, 0px);
-  background: rgba(255, 251, 235, 0.92);
+  background: rgba(243, 246, 253, 0.92);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   z-index: 9999;

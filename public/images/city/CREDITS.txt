@@ -1,0 +1,3 @@
+mumbai-night.jpg  "Bombay25.jpg" by Aam422, public domain. https://commons.wikimedia.org/wiki/File:Bombay25.jpg
+mumbai-day.jpg    "BackBay skyline.jpg" by Shaunak Modi, CC BY 4.0, resized. https://commons.wikimedia.org/wiki/File:BackBay_skyline.jpg
+                  The licence needs the credit shown beside the photo (see moment-picker.tsx).

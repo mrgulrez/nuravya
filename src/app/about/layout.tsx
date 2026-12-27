@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "About | Nuravya AI",
-  description: "Meet the ideas and product principles behind Nuravya's calmer, memory-aware AI companion.",
+  description: "Why Nuravya exists: people need to be heard. Meet the idea and the person behind it.",
 };
 
 export default function AboutLayout({ children }: Readonly<{ children: React.ReactNode }>) {

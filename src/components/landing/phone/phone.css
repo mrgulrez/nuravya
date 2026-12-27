@@ -1,0 +1,26 @@
+/* Metal band, black glass border, then the screen. */
+.phone {
+  position: relative;
+  width: 18.5rem;
+  aspect-ratio: 71 / 147;
+  padding: 0.72rem;
+  border-radius: 3.3rem;
+  background: #06070B;
+  box-shadow:
+    inset 0 0 0 1px #0B0D13,
+    inset 0 0 0 0.19rem #8E939D,
+    inset 0 0 0 0.25rem #3B3F48,
+    0 0 0 1px #5E636D,
+    0 2.6rem 3.4rem -1.6rem rgb(15 29 71 / 0.42),
+    0 0.6rem 1.1rem -0.5rem rgb(15 29 71 / 0.3);
+}
+/* Side buttons */
+.phone::before, .phone::after { content: ""; position: absolute; z-index: -1; width: 0.2rem; border-radius: 2px; background: linear-gradient(90deg, #6D727C, #A6ABB5 50%, #5B606A); }
+.phone::before { left: -0.17rem; top: 23%; height: 3.4rem; box-shadow: 0 4.2rem 0 #868B95; }
+.phone::after { right: -0.17rem; top: 28%; height: 5.4rem; }
+.phone-screen { position: relative; height: 100%; overflow: hidden; border-radius: 2.62rem; }
+/* Front camera */
+.phone-screen::before { content: ""; position: absolute; z-index: 11; top: 0.72rem; left: 50%; width: 0.86rem; height: 0.86rem; margin-left: -0.43rem; border-radius: 50%; background: radial-gradient(circle at 42% 38%, #2A3A66 0 14%, #0A0D18 40%, #000 62%); }
+.phone-call { background: linear-gradient(#0F1D47, #1B2C5F 50%, #0F1D47); }
+.phone-chat { gap: 0.6rem; }
+.phone-chat > li { padding: 0.65rem 0.95rem; font-size: 0.875rem; line-height: 1.4; max-width: 86%; }

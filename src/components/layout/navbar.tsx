@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/components/auth/auth-provider"
-import { MessageSquare, Brain, TrendingUp, User, ChevronDown, LogOut, Settings, Crown } from "lucide-react"
+import { MessageSquare, Brain, BookOpen, Target, TrendingUp, User, ChevronDown, LogOut, Settings, Crown } from "lucide-react"
 import Image from "next/image"
 
 export function Navbar() {
@@ -47,14 +47,17 @@ export function Navbar() {
     const navLinks = user
         ? [
             { href: "/chat", label: "Chat", icon: MessageSquare },
+            { href: "/journal", label: "Journal", icon: BookOpen },
+            { href: "/goals", label: "Goals", icon: Target },
             { href: "/memory", label: "Memory", icon: Brain },
             { href: "/insights", label: "Insights", icon: TrendingUp },
         ]
         : [
+            { href: "/discover", label: "Discover" },
             { href: "/features", label: "Features" },
-            { href: "/blog", label: "Blog" },
-            { href: "/science", label: "Science" },
+            { href: "/science", label: "How it works" },
             { href: "/pricing", label: "Pricing" },
+            { href: "/about", label: "About" },
         ];
 
     return (
@@ -62,7 +65,7 @@ export function Navbar() {
             className={cn(
                 "hidden md:block fixed top-0 left-0 right-0 z-50 border-b transition-[background-color,border-color,box-shadow] duration-300",
                 isScrolled
-                    ? "border-stone-200/70 bg-[#fffaf0]/82 shadow-[0_12px_40px_-28px_rgba(28,25,23,.35)] backdrop-blur-xl"
+                    ? "border-stone-200/70 bg-white/95 backdrop-blur-xl"
                     : "border-transparent bg-transparent"
             )}
         >
@@ -79,8 +82,8 @@ export function Navbar() {
                         />
                     </div>
                     <div className="flex flex-col">
-                        <span className="text-2xl font-bold font-heading text-stone-900 tracking-tight leading-none group-hover:text-amber-600 transition-colors duration-300">
-                            Nuravya <span className="text-[#F2811D] font-extrabold">AI</span>
+                        <span className={cn("text-2xl font-bold font-heading tracking-tight leading-none transition-colors duration-300", "text-stone-900")}>
+                            Nuravya
                         </span>
                     </div>
                 </Link>
@@ -94,18 +97,17 @@ export function Navbar() {
                                 key={link.href}
                                 href={link.href}
                                 className={cn(
-                                    "relative flex items-center gap-1.5 px-4 py-2 text-sm font-medium transition-colors duration-200 after:absolute after:inset-x-4 after:-bottom-[1.3rem] after:h-0.5 after:origin-left after:bg-[#F2811D] after:transition-transform after:duration-300",
+                                    "relative flex items-center gap-1.5 px-4 py-2 text-sm font-medium transition-colors duration-200 after:absolute after:inset-x-4 after:-bottom-[1.3rem] after:h-0.5 after:origin-left after:bg-ember after:transition-transform after:duration-300",
                                     isActive
-                                        ? "text-stone-950 font-semibold after:scale-x-100"
+                                        ? "font-semibold text-stone-950 after:scale-x-100"
                                         : "text-stone-600 hover:text-stone-950 after:scale-x-0 hover:after:scale-x-100"
                                 )}
                                 aria-current={isActive ? "page" : undefined}
                             >
                                 {"icon" in link && link.icon && (
-                                    <link.icon size={15} className={isActive ? "text-amber-500" : "text-stone-400"} />
+                                    <link.icon size={15} className={isActive ? "text-amber-600" : "text-stone-400"} />
                                 )}
                                 {link.label}
-                                {isActive && <span className="w-1 h-1 rounded-full bg-amber-500" />}
                             </Link>
                         )
                     })}
@@ -193,7 +195,7 @@ export function Navbar() {
                                                 className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 transition-colors"
                                             >
                                                 <LogOut size={15} />
-                                                Sign Out
+                                                Sign out
                                             </button>
                                         </div>
                                     </motion.div>
@@ -203,13 +205,11 @@ export function Navbar() {
                     ) : (
                         <div className="flex items-center gap-2">
                             <Button variant="ghost" size="sm" className="text-stone-600" onClick={loginWithGoogle}>
-                                Log In
+                                Log in
                             </Button>
-                            <Link href="/#waitlist">
-                                <Button size="sm" className="font-semibold px-4">
-                                    Get Early Access
-                                </Button>
-                            </Link>
+                            <Button asChild size="sm">
+                                <Link href="/chat">Start a free chat</Link>
+                            </Button>
                         </div>
                     )}
                 </div>

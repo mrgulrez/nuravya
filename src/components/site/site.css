@@ -1,0 +1,3 @@
+/* Long-form text: policies and terms. */
+.reading { max-width: 70ch; color: color-mix(in srgb, var(--color-night) 86%, white); line-height: 1.7; }
+.reading h2 { margin-bottom: 0.75rem; font-size: 1.5rem; font-weight: 640; color: var(--color-night); }

@@ -10,13 +10,15 @@ import { auth } from "@/lib/firebase";
 import {
   Mic, Lock, Volume2, Check, Loader2, Award, PartyPopper,
   User, Bell, Shield, Settings, Camera, Edit3, Save,
-  Mail, CheckCircle2, Info, Crown, ExternalLink, Globe
+  Mail, CheckCircle2, Info, Crown, Globe
 } from "lucide-react";
 import { VoiceCloner } from "@/components/settings/voice-cloner";
 import { NotificationSettingsPanel } from "@/components/settings/notification-settings-panel";
 import { SecuritySettingsPanel } from "@/components/settings/security-settings-panel";
 import Image from "next/image";
-import { PLANS } from "@/lib/site.config";
+import { PLAN_TONE } from "@/components/site/plan-cards";
+import { cn } from "@/lib/utils";
+import { EVERY_PLAN, findPlan } from "@/lib/site.config";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -209,7 +211,7 @@ function SettingsContent() {
 
   if (authLoading || !user) {
     return (
-      <div className="min-h-screen bg-[#FFFBEB] flex items-center justify-center">
+      <div className="min-h-screen bg-day flex items-center justify-center">
         <div className="w-8 h-8 border-[3px] border-amber-500 border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -220,12 +222,12 @@ function SettingsContent() {
     : null;
 
   return (
-    <main className="min-h-screen bg-[#FFFBEB] flex flex-col font-sans">
+    <main className="min-h-screen bg-day flex flex-col font-sans">
       {/* Status bar safe-area overlay for mobile */}
       <div className="status-bar-overlay md:hidden" />
       {/* pt-safe on mobile (below status bar), md:pt-24 on desktop (below floating nav) */}
       <div className="flex-grow pb-32 px-4 md:px-6">
-        <div className="container mx-auto max-w-4xl">
+        <div className="container mx-auto max-w-4xl md:pt-10">
 
           {/* ─── Page header ─── */}
           <div className="flex items-center gap-4 mb-8">
@@ -266,20 +268,11 @@ function SettingsContent() {
                 })}
               </div>
 
-              {/* Plan badge */}
-              <div className={`mt-4 rounded-2xl p-4 border ${hasPro ? "bg-stone-950 border-stone-800" : hasCore ? "border-amber-200 bg-amber-50" : "border-stone-200 bg-white"}`}>
-                <div className="flex items-center gap-2 mb-1">
-                  <Crown size={14} className={hasPro ? "text-amber-400" : hasCore ? "text-amber-600" : "text-stone-400"} />
-                  <span className={`text-[10px] font-bold uppercase tracking-widest ${hasPro ? "text-stone-400" : hasCore ? "text-amber-700" : "text-stone-500"}`}>
-                    Current Plan
-                  </span>
-                </div>
-                <p className={`text-base font-bold font-heading capitalize ${hasPro ? "text-white" : "text-stone-900"}`}>{userPlan}</p>
-                {!hasPro && (
-                  <a href="/pricing" className="mt-2 flex items-center gap-1 text-[11px] font-semibold text-amber-600 hover:text-amber-700 transition-colors">
-                    Upgrade <ExternalLink size={10} />
-                  </a>
-                )}
+              {/* The plan, in its own colour */}
+              <div className={cn("mt-4 rounded-2xl p-5", PLAN_TONE[findPlan(userPlan).id].card)}>
+                <p className="text-sm">Your plan</p>
+                <p className="mt-1 text-2xl font-semibold">{findPlan(userPlan).shortName}</p>
+                <a href="/pricing" className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">{hasPro ? "Compare plans" : "See upgrades"}</a>
               </div>
             </aside>
 
@@ -299,7 +292,7 @@ function SettingsContent() {
                     <div className="space-y-5">
                       {/* Avatar + name card */}
                       <div className="bg-white rounded-3xl border border-stone-100 shadow-sm p-6">
-                        <h2 className="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-5">Identity</h2>
+                        <h2 className="text-sm font-bold text-stone-400 mb-5">Identity</h2>
                         <div className="flex items-center gap-5 mb-6">
                           <div className="relative">
                             <div className="w-20 h-20 rounded-2xl overflow-hidden bg-stone-100 ring-2 ring-offset-2 ring-amber-200">
@@ -328,7 +321,7 @@ function SettingsContent() {
                         <div className="space-y-4">
                           {/* Display Name */}
                           <div>
-                            <label className="text-[10px] font-bold text-stone-400 uppercase tracking-widest block mb-2">Display Name</label>
+                            <label className="text-sm font-bold text-stone-400 block mb-2">Display Name</label>
                             <div className="flex gap-2">
                               {editingName ? (
                                 <>
@@ -342,7 +335,7 @@ function SettingsContent() {
                                   <button
                                     onClick={handleSaveName}
                                     disabled={savingName}
-                                    className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-white rounded-xl text-sm font-semibold transition-all disabled:opacity-50 flex items-center gap-2"
+                                    className="px-4 py-2.5 bg-night hover:bg-hour text-white rounded-xl text-sm font-semibold transition-all disabled:opacity-50 flex items-center gap-2"
                                   >
                                     {savingName ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
                                     Save
@@ -364,7 +357,7 @@ function SettingsContent() {
                               )}
                             </div>
                             {nameSaved && (
-                              <p className="flex items-center gap-1.5 text-xs text-emerald-600 mt-2">
+                              <p className="flex items-center gap-1.5 text-xs text-emerald-700 mt-2">
                                 <CheckCircle2 size={13} /> Name updated successfully
                               </p>
                             )}
@@ -372,13 +365,13 @@ function SettingsContent() {
 
                           {/* Email */}
                           <div>
-                            <label className="text-[10px] font-bold text-stone-400 uppercase tracking-widest block mb-2">Email Address</label>
+                            <label className="text-sm font-bold text-stone-400 block mb-2">Email Address</label>
                             <div className="flex items-center gap-3 px-4 py-2.5 bg-stone-50 rounded-xl border border-stone-100">
                               <Mail size={15} className="text-stone-400" />
                               <span className="text-sm font-medium text-stone-700">{user.email}</span>
                               <div className="ml-auto flex items-center gap-1.5 px-2 py-0.5 bg-emerald-50 rounded-full border border-emerald-100">
                                 <CheckCircle2 size={11} className="text-emerald-500" />
-                                <span className="text-[10px] font-bold text-emerald-600">Verified</span>
+                                <span className="text-[10px] font-bold text-emerald-700">Verified</span>
                               </div>
                             </div>
                             <p className="text-[11px] text-stone-400 mt-1.5 ml-1">Managed by your Google account</p>
@@ -388,7 +381,7 @@ function SettingsContent() {
 
                       {/* Account info */}
                       <div className="bg-white rounded-3xl border border-stone-100 shadow-sm p-6">
-                        <h2 className="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-4">Account Details</h2>
+                        <h2 className="text-sm font-bold text-stone-400 mb-4">Account Details</h2>
                         <div className="space-y-3">
                           {[
                             { label: "Account ID", value: nuravyaUser?.id?.slice(0, 8).toUpperCase() + "…" || "—", icon: Info },
@@ -409,20 +402,20 @@ function SettingsContent() {
 
                       {/* Feature access */}
                       <div className="bg-white rounded-3xl border border-stone-100 shadow-sm p-6">
-                        <h2 className="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-4">Feature Access</h2>
+                        <h2 className="text-sm font-bold text-stone-400 mb-4">What your plan includes</h2>
                         <div className="space-y-2">
-                          {(PLANS.find(p => p.id === userPlan)?.features || PLANS[0].features).map(feat => (
+                          {([...findPlan(userPlan).features, ...EVERY_PLAN]).map(feat => (
                             <div key={feat} className="flex items-center justify-between px-4 py-2.5 rounded-xl border border-emerald-100 bg-emerald-50/50">
                               <span className="text-sm font-medium text-stone-700">{feat}</span>
-                              <div className="flex items-center gap-1.5 text-emerald-600">
+                              <div className="flex items-center gap-1.5 text-emerald-700">
                                 <Check size={14} /><span className="text-[11px] font-bold">Active</span>
                               </div>
                             </div>
                           ))}
                         </div>
                         {!hasPro && (
-                          <a href="/pricing" className="mt-4 flex items-center justify-center gap-2 p-3 bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-sm rounded-2xl transition-all shadow-md shadow-amber-100">
-                            <Crown size={15} /> Upgrade to Pro — {PLANS.find(p => p.id === "pro")?.priceLabel}/mo
+                          <a href="/pricing" className="mt-4 flex items-center justify-center gap-2 p-3 bg-night hover:bg-hour text-white font-semibold text-sm rounded-full transition-all shadow-md ">
+                            <Crown size={15} /> Move to {findPlan(hasCore ? "pro" : "core").shortName} for {findPlan(hasCore ? "pro" : "core").priceLabel} a month
                           </a>
                         )}
                       </div>
@@ -440,7 +433,7 @@ function SettingsContent() {
                         <>
                           {/* Voice grid */}
                           <div>
-                            <h2 className="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-4">Nuravya&apos;s Voice</h2>
+                            <h2 className="text-sm font-bold text-stone-400 mb-4">Nuravya&apos;s Voice</h2>
                             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
                               {voices.map(voice => {
                                 const isLocked = (voice.required_plan === "pro" && !hasPro) || (voice.required_plan === "core" && !hasCore);
@@ -449,7 +442,7 @@ function SettingsContent() {
                                     key={voice.voice_id}
                                     whileHover={{ scale: isLocked ? 1 : 1.02 }}
                                     whileTap={{ scale: 0.99 }}
-                                    className={`bg-white rounded-2xl p-5 border-2 transition-all relative cursor-pointer ${voice.is_active ? "border-amber-400 shadow-md shadow-amber-100" :
+                                    className={`bg-white rounded-2xl p-5 border-2 transition-all relative cursor-pointer ${voice.is_active ? "border-amber-400 shadow-md " :
                                       isLocked ? "border-stone-100 bg-stone-50/50 opacity-70" :
                                         "border-stone-200 hover:border-amber-200"
                                       }`}
@@ -477,9 +470,9 @@ function SettingsContent() {
                                             {isLocked && <Lock size={11} className="text-stone-400" />}
                                           </p>
                                           <div className="flex items-center gap-1.5">
-                                            <p className="text-stone-400 text-[10px] uppercase tracking-wider">{voice.gender}</p>
+                                            <p className="text-stone-400 text-sm">{voice.gender}</p>
                                             {voice.required_plan !== "free" && (
-                                              <span className="bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase">{voice.required_plan}</span>
+                                              <span className="bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full text-[9px] font-bold">{voice.required_plan}</span>
                                             )}
                                           </div>
                                         </div>
@@ -498,7 +491,7 @@ function SettingsContent() {
                                         className="mt-3 w-full py-2 rounded-xl bg-stone-100 text-stone-600 hover:bg-amber-50 hover:text-amber-700 text-xs font-semibold transition-all border border-stone-200"
                                         onClick={e => { e.stopPropagation(); router.push("/pricing"); }}
                                       >
-                                        Upgrade to Unlock
+                                        See plans
                                       </button>
                                     )}
                                   </motion.div>
@@ -509,13 +502,13 @@ function SettingsContent() {
 
                           {/* Custom voice cloner */}
                           <div>
-                            <h2 className="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-4">Clone Your Voice</h2>
+                            <h2 className="text-sm font-bold text-stone-400 mb-4">Clone Your Voice</h2>
                             <VoiceCloner hasAccess={hasCore} onSuccess={fetchVoices} onUpgradeClick={() => router.push("/pricing")} />
                           </div>
 
                           {/* Milestones */}
                           <div>
-                            <h2 className="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+                            <h2 className="text-sm font-bold text-stone-400 mb-4 flex items-center gap-2">
                               <Award size={14} className="text-amber-500" />
                               Your Milestones
                             </h2>
@@ -600,7 +593,7 @@ function SettingsContent() {
 export default function SettingsPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-[#FFFBEB] flex items-center justify-center">
+      <div className="min-h-screen bg-day flex items-center justify-center">
         <div className="w-8 h-8 border-[3px] border-amber-500 border-t-transparent rounded-full animate-spin" />
       </div>
     }>

@@ -4,13 +4,16 @@ import { useAuth } from "@/components/auth/auth-provider";
 import { Footer } from "@/components/layout/footer";
 import {
     User, Mail, Shield, LogOut, ChevronRight, Settings, Bell,
-    CreditCard, Mic, BarChart3, Sparkles, Brain, Star,
-    TrendingUp, MessageSquare, Calendar, Zap, Crown, Check, ExternalLink
+    CreditCard, Mic, BarChart3, Brain, Star,
+    TrendingUp, MessageSquare, Calendar, Zap, Crown, Check
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { PLAN_TONE } from "@/components/site/plan-cards";
+import { EVERY_PLAN, findPlan } from "@/lib/site.config";
+import { cn } from "@/lib/utils";
 import { apiGet, apiPost } from "@/lib/api";
 
 interface UsageData {
@@ -19,6 +22,7 @@ interface UsageData {
     voice_minutes_used: number;
     voice_minutes_limit: number;
     text_messages_sent: number;
+    text_messages_limit: number;
     voice_quota_pct: number;
 }
 
@@ -59,7 +63,7 @@ export default function ProfilePage() {
 
     if (loading || !user) {
         return (
-            <div className="min-h-screen bg-[#FFFBEB] flex items-center justify-center">
+            <div className="min-h-screen bg-day flex items-center justify-center">
                 <div className="w-8 h-8 border-[3px] border-amber-500 border-t-transparent rounded-full animate-spin" />
             </div>
         );
@@ -68,14 +72,15 @@ export default function ProfilePage() {
     const currentPlan = nuravyaUser?.plan || "free";
     const isPaid = currentPlan === "core" || currentPlan === "pro";
     const plan = PLAN_CONFIG[currentPlan] || PLAN_CONFIG.free;
-    const PlanIcon = plan.icon;
+    const voiceUsed = usage?.voice_minutes_limit ? (usage.voice_minutes_used / usage.voice_minutes_limit) * 100 : 0;
+    const planInfo = findPlan(currentPlan);
 
     const joinedDate = nuravyaUser?.created_at
         ? new Date(nuravyaUser.created_at).toLocaleDateString("en-US", { month: "long", year: "numeric" })
         : null;
 
     return (
-        <main className="min-h-screen bg-[#FFFBEB] flex flex-col font-sans">
+        <main className="min-h-screen bg-day flex flex-col font-sans">
             <div className="flex-grow pt-24 pb-32 px-4 md:px-6">
                 <div className="container mx-auto max-w-4xl space-y-6">
 
@@ -114,26 +119,26 @@ export default function ProfilePage() {
                                 <div className="flex-1 min-w-0">
                                     <div className="flex flex-wrap items-center gap-3 mb-2">
                                         <h1 className="text-2xl md:text-3xl font-bold font-heading leading-tight truncate">{user.displayName}</h1>
-                                        <span className={`px-3 py-1 text-[11px] font-bold rounded-full border uppercase tracking-widest flex items-center gap-1.5 ${plan.badge}`}>
-                                            <PlanIcon size={11} />
+                                        <span className={`px-3 py-1 text-sm font-bold rounded-full border flex items-center gap-1.5 ${plan.badge}`}>
+                                            <plan.icon size={11} />
                                             Nuravya {plan.label}
                                         </span>
                                     </div>
-                                    <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-stone-400">
+                                    <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-white/85">
                                         <span className="flex items-center gap-1.5">
-                                            <Mail size={14} className="text-stone-500" />
+                                            <Mail size={14} aria-hidden="true" />
                                             {user.email}
                                         </span>
                                         {joinedDate && (
                                             <span className="flex items-center gap-1.5">
-                                                <Calendar size={14} className="text-stone-500" />
+                                                <Calendar size={14} aria-hidden="true" />
                                                 Member since {joinedDate}
                                             </span>
                                         )}
                                     </div>
                                     {/* Quick action pills */}
                                     <div className="flex flex-wrap gap-2 mt-5">
-                                        <Link href="/chat" className="flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-400 text-stone-950 rounded-xl text-sm font-bold transition-all hover:shadow-lg hover:shadow-amber-500/30 active:scale-95">
+                                        <Link href="/chat" className="flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-400 text-night rounded-xl text-sm font-bold transition-all hover:shadow-lg hover:active:scale-95">
                                             <MessageSquare size={15} />
                                             Open Chat
                                         </Link>
@@ -156,7 +161,7 @@ export default function ProfilePage() {
                                     <div className="p-2 bg-amber-50 rounded-xl">
                                         <Mic size={18} className="text-amber-500" />
                                     </div>
-                                    <span className="text-[10px] font-bold uppercase tracking-widest text-stone-400">Voice</span>
+                                    <span className="text-sm font-semibold text-stone-600">Voice</span>
                                 </div>
                                 <div className="text-3xl font-bold font-heading text-stone-900 leading-none mb-0.5">
                                     {Math.round(usage.voice_minutes_used)}
@@ -165,13 +170,13 @@ export default function ProfilePage() {
                                 <p className="text-xs text-stone-500 mb-3">minutes used</p>
                                 <div className="w-full h-2 bg-stone-100 rounded-full overflow-hidden">
                                     <div
-                                        className={`h-full rounded-full transition-all duration-700 ${usage.voice_quota_pct > 90 ? "bg-red-500" :
-                                            usage.voice_quota_pct > 70 ? "bg-amber-500" : "bg-emerald-500"
+                                        className={`h-full rounded-full transition-all duration-700 ${voiceUsed > 90 ? "bg-red-500" :
+                                            voiceUsed > 70 ? "bg-amber-500" : "bg-emerald-500"
                                             }`}
-                                        style={{ width: `${Math.min(usage.voice_quota_pct, 100)}%` }}
+                                        style={{ width: `${Math.min(voiceUsed, 100)}%` }}
                                     />
                                 </div>
-                                <p className="text-[10px] text-stone-400 mt-1.5">{Math.round(usage.voice_quota_pct)}% used</p>
+                                <p className="text-xs text-stone-600 mt-1.5">{Math.round(voiceUsed)}% used</p>
                             </div>
 
                             {/* Messages */}
@@ -180,52 +185,35 @@ export default function ProfilePage() {
                                     <div className="p-2 bg-blue-50 rounded-xl">
                                         <BarChart3 size={18} className="text-blue-500" />
                                     </div>
-                                    <span className="text-[10px] font-bold uppercase tracking-widest text-stone-400">Messages</span>
+                                    <span className="text-sm font-semibold text-stone-600">Messages</span>
                                 </div>
                                 <div className="text-3xl font-bold font-heading text-stone-900 leading-none mb-0.5">
                                     {usage.text_messages_sent.toLocaleString()}
+                                    <span className="text-base font-normal text-stone-500">/{usage.text_messages_limit.toLocaleString()}</span>
                                 </div>
-                                <p className="text-xs text-stone-500 mb-3">this month</p>
-                                <div className="flex items-center gap-1.5">
-                                    <TrendingUp size={13} className="text-emerald-500" />
-                                    <span className="text-[11px] font-medium text-emerald-600">Unlimited</span>
-                                </div>
+                                <p className="text-xs text-stone-500">sent this month</p>
                             </div>
 
-                            {/* Plan Card */}
-                            <div className={`col-span-3 md:col-span-1 rounded-3xl p-5 bg-gradient-to-br ${plan.gradient} relative overflow-hidden`}>
-                                <div className="absolute right-0 top-0 w-24 h-24 bg-white/10 rounded-full blur-2xl" />
-                                <div className="relative z-10">
-                                    <div className="flex items-center justify-between mb-4">
-                                        <div className="p-2 bg-white/20 rounded-xl backdrop-blur-sm">
-                                            <PlanIcon size={18} className={currentPlan === "pro" ? "text-amber-400" : "text-amber-600"} />
-                                        </div>
-                                        <span className={`text-[10px] font-bold uppercase tracking-widest ${currentPlan === "pro" ? "text-stone-400" : "text-stone-500"}`}>Plan</span>
-                                    </div>
-                                    <div className={`text-3xl font-bold font-heading leading-none mb-0.5 capitalize ${currentPlan === "pro" ? "text-white" : "text-stone-900"}`}>
-                                        {currentPlan}
-                                    </div>
-                                    <p className={`text-xs mb-3 ${currentPlan === "pro" ? "text-stone-400" : "text-stone-500"}`}>
-                                        ${currentPlan === "pro" ? "59" : "24"}/month
-                                    </p>
-                                    <Link href="/pricing" className={`text-[11px] font-bold flex items-center gap-1 ${currentPlan === "pro" ? "text-amber-400 hover:text-amber-300" : "text-amber-600 hover:text-amber-700"} transition-colors`}>
-                                        Manage <ExternalLink size={10} />
-                                    </Link>
-                                </div>
+                            {/* Plan */}
+                            <div className={cn("col-span-3 flex flex-col rounded-3xl p-5 md:col-span-1", PLAN_TONE[planInfo.id].card)}>
+                                <span className="text-sm font-semibold opacity-80">Your plan</span>
+                                <span className="mt-auto pt-6 text-3xl font-semibold">{planInfo.shortName}</span>
+                                <span className="text-sm opacity-80">{planInfo.priceLabel} a month</span>
+                                <Link href="/pricing" className="mt-2 inline-flex min-h-11 items-center self-start text-sm font-semibold underline underline-offset-4">Compare plans</Link>
                             </div>
                         </div>
                     )}
 
                     {/* Upgrade Banner for free users */}
                     {!isPaid && (
-                        <div className="bg-gradient-to-r from-amber-500 to-amber-400 rounded-3xl p-6 flex flex-col md:flex-row items-center justify-between gap-4">
+                        <div className="bg-glow rounded-3xl p-6 flex flex-col md:flex-row items-center justify-between gap-4">
                             <div>
                                 <div className="flex items-center gap-2 mb-1">
                                     <Star size={16} className="text-stone-900" />
-                                    <span className="text-xs font-bold uppercase tracking-widest text-stone-800">Upgrade Nuravya</span>
+                                    <span className="text-xs font-bold text-stone-800">Upgrade Nuravya</span>
                                 </div>
-                                <p className="text-stone-900 font-semibold text-lg font-heading">Unlock voice calls & infinite memory</p>
-                                <p className="text-stone-800/70 text-sm mt-0.5">Core from $24/mo — cancel anytime.</p>
+                                <p className="text-stone-900 font-semibold text-lg font-heading">Talk out loud, and see how your mood moves</p>
+                                <p className="text-stone-900 text-sm mt-0.5">Core is ₹2,400 a month. Cancel anytime.</p>
                             </div>
                             <Link href="/pricing" className="flex-shrink-0 bg-stone-950 hover:bg-stone-800 text-white px-6 py-3 rounded-2xl text-sm font-bold transition-all hover:shadow-lg active:scale-95 flex items-center gap-2">
                                 <Crown size={15} />
@@ -239,14 +227,14 @@ export default function ProfilePage() {
 
                         {/* Account Settings */}
                         <div>
-                            <p className="text-[10px] font-bold text-stone-400 uppercase tracking-widest px-4 mb-3">Account</p>
+                            <p className="text-sm font-semibold text-stone-600 px-4 mb-3">Account</p>
                             <div className="bg-white rounded-3xl border border-stone-100 shadow-sm overflow-hidden">
                                 {[
-                                    { icon: User, label: "Personal Information", sub: "Name, birthday, gender", href: "/settings?tab=profile", color: "text-amber-600 bg-amber-50" },
-                                    { icon: Mic, label: "Voice & Personas", sub: "Custom characters, voice cloning", href: "/settings?tab=voice", color: "text-purple-600 bg-purple-50" },
+                                    { icon: User, label: "Personal Information", sub: "Your name and email", href: "/settings?tab=profile", color: "text-amber-600 bg-amber-50" },
+                                    { icon: Mic, label: "Voice & Personas", sub: "Custom characters, voice cloning", href: "/settings?tab=voice", color: "text-hour bg-stone-100" },
                                     { icon: Brain, label: "Memory Settings", sub: "Pinned facts, conversation history", href: "/memory", color: "text-blue-600 bg-blue-50" },
                                     { icon: Bell, label: "Notifications", sub: "Email, push, reminders", href: "/settings?tab=notifications", color: "text-green-600 bg-green-50" },
-                                    { icon: Shield, label: "Security & Privacy", sub: "Encryption, activity log", href: "/settings?tab=security", color: "text-stone-600 bg-stone-100" },
+                                    { icon: Shield, label: "Security & Privacy", sub: "Sign out or delete your account", href: "/settings?tab=security", color: "text-stone-600 bg-stone-100" },
                                 ].map((item, i) => (
                                     <div key={i}>
                                         {i > 0 && <div className="h-px bg-stone-50 mx-4" />}
@@ -257,7 +245,7 @@ export default function ProfilePage() {
                                                 </div>
                                                 <div className="min-w-0">
                                                     <p className="text-sm font-semibold text-stone-900 truncate">{item.label}</p>
-                                                    <p className="text-xs text-stone-400 truncate">{item.sub}</p>
+                                                    <p className="text-sm text-stone-500 truncate">{item.sub}</p>
                                                 </div>
                                             </div>
                                             <ChevronRight size={16} className="text-stone-300 group-hover:text-amber-500 group-hover:translate-x-0.5 transition-all flex-shrink-0 ml-2" />
@@ -275,7 +263,7 @@ export default function ProfilePage() {
                                                 </div>
                                                 <div>
                                                     <p className="text-sm font-semibold text-amber-700">Admin Panel</p>
-                                                    <p className="text-xs text-stone-400">Manage users, stats, limits</p>
+                                                    <p className="text-sm text-stone-500">Manage users, stats, limits</p>
                                                 </div>
                                             </div>
                                             <ChevronRight size={16} className="text-stone-300 group-hover:text-amber-500 transition-colors flex-shrink-0" />
@@ -285,10 +273,10 @@ export default function ProfilePage() {
                             </div>
                         </div>
 
-                        {/* Billing & Explore */}
+                        {/* Plan and history */}
                         <div className="space-y-4">
                             <div>
-                                <p className="text-[10px] font-bold text-stone-400 uppercase tracking-widest px-4 mb-3">Billing & Explore</p>
+                                <p className="text-sm font-semibold text-stone-600 px-4 mb-3">Plan and history</p>
                                 <div className="bg-white rounded-3xl border border-stone-100 shadow-sm overflow-hidden">
                                     <Link href="/pricing" className="flex items-center justify-between p-4 hover:bg-stone-50/80 transition-colors group">
                                         <div className="flex items-center gap-3">
@@ -299,8 +287,8 @@ export default function ProfilePage() {
                                                 <p className="text-sm font-semibold text-stone-900">
                                                     {isPaid ? "Manage Subscription" : "Upgrade Plan"}
                                                 </p>
-                                                <p className="text-xs text-stone-400">
-                                                    {isPaid ? `Currently on ${plan.label} plan` : "Unlock voice, memory, and more"}
+                                                <p className="text-sm text-stone-500">
+                                                    {isPaid ? `Currently on ${plan.label} plan` : "Add voice calls and mood insights"}
                                                 </p>
                                             </div>
                                         </div>
@@ -311,12 +299,12 @@ export default function ProfilePage() {
 
                                     <Link href="/insights" className="flex items-center justify-between p-4 hover:bg-stone-50/80 transition-colors group">
                                         <div className="flex items-center gap-3">
-                                            <div className="p-2.5 rounded-xl bg-purple-50 text-purple-600">
+                                            <div className="p-2.5 rounded-xl bg-stone-100 text-hour">
                                                 <TrendingUp size={18} />
                                             </div>
                                             <div>
                                                 <p className="text-sm font-semibold text-stone-900">Emotional Insights</p>
-                                                <p className="text-xs text-stone-400">Your mood trends & patterns</p>
+                                                <p className="text-sm text-stone-500">Your mood trends & patterns</p>
                                             </div>
                                         </div>
                                         <ChevronRight size={16} className="text-stone-300 group-hover:text-amber-500 transition-colors flex-shrink-0" />
@@ -331,7 +319,7 @@ export default function ProfilePage() {
                                             </div>
                                             <div>
                                                 <p className="text-sm font-semibold text-stone-900">Conversation History</p>
-                                                <p className="text-xs text-stone-400">Browse past sessions</p>
+                                                <p className="text-sm text-stone-500">Browse past sessions</p>
                                             </div>
                                         </div>
                                         <ChevronRight size={16} className="text-stone-300 group-hover:text-amber-500 transition-colors flex-shrink-0" />
@@ -341,7 +329,7 @@ export default function ProfilePage() {
 
                             {/* Danger Zone */}
                             <div>
-                                <p className="text-[10px] font-bold text-stone-400 uppercase tracking-widest px-4 mb-3">Danger Zone</p>
+                                <p className="text-sm font-semibold text-stone-600 px-4 mb-3">Leave</p>
                                 <div className="bg-white rounded-3xl border border-stone-100 shadow-sm overflow-hidden">
                                     {isPaid && (
                                         <>
@@ -374,8 +362,8 @@ export default function ProfilePage() {
                                             <LogOut size={18} />
                                         </div>
                                         <div>
-                                            <p className="text-sm font-semibold text-red-500">Sign Out</p>
-                                            <p className="text-xs text-red-400/70">Sign out of your account</p>
+                                            <p className="text-sm font-semibold text-red-700">Sign out</p>
+                                            <p className="text-xs text-red-700">Sign out of your account</p>
                                         </div>
                                     </button>
                                 </div>
@@ -383,26 +371,20 @@ export default function ProfilePage() {
                         </div>
                     </div>
 
-                    {/* ─── Features banner ─────────────────────────────────────── */}
-                    <div className="bg-white rounded-3xl p-6 border border-stone-100 shadow-sm">
-                        <p className="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-4">What's included in your plan</p>
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    {/* What the plan includes */}
+                    <section className="rounded-3xl bg-white p-6 md:p-8">
+                        <h2 className="text-xl font-semibold text-night">Included with {planInfo.shortName}</h2>
+                        <ul className="mt-5 grid gap-x-8 gap-y-3 sm:grid-cols-2">
                             {[
-                                { icon: MessageSquare, label: "Unlimited text chat", available: true },
-                                { icon: Mic, label: `${isPaid ? "Voice calling" : "Voice calls (Upgrade)"}`, available: isPaid },
-                                { icon: Brain, label: "Long-term memory", available: isPaid },
-                                { icon: Sparkles, label: "Custom personas", available: true },
-                            ].map((feat, i) => (
-                                <div key={i} className={`flex items-center gap-3 p-4 rounded-2xl border ${feat.available ? "border-emerald-100 bg-emerald-50/60" : "border-stone-100 bg-stone-50 opacity-60"}`}>
-                                    <div className={`p-2 rounded-xl ${feat.available ? "bg-emerald-100 text-emerald-600" : "bg-stone-100 text-stone-400"}`}>
-                                        <feat.icon size={16} />
-                                    </div>
-                                    <span className="text-xs font-semibold text-stone-700">{feat.label}</span>
-                                    {feat.available && <Check size={14} className="ml-auto text-emerald-500 flex-shrink-0" />}
-                                </div>
+                                `${planInfo.textMessages.toLocaleString("en-IN")} messages a month`,
+                                ...(planInfo.voiceMinutes ? [`${planInfo.talkTime} of calls a month`] : []),
+                                ...planInfo.features,
+                                ...EVERY_PLAN,
+                            ].map((item) => (
+                                <li key={item} className="flex gap-3 text-night"><Check size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-hour" />{item}</li>
                             ))}
-                        </div>
-                    </div>
+                        </ul>
+                    </section>
 
                 </div>
             </div>

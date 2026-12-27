@@ -29,7 +29,7 @@ export function NotificationSettingsPanel({ settings, saving, saved, onChange, o
   return (
     <div className="space-y-5">
       <section className="glass-panel hairline-glow rounded-3xl p-5 sm:p-6" aria-labelledby="email-preferences-title">
-        <h2 id="email-preferences-title" className="mb-5 text-[10px] font-bold uppercase tracking-widest text-stone-400">
+        <h2 id="email-preferences-title" className="mb-5 text-sm font-bold text-stone-400">
           Email preferences
         </h2>
         <div className="space-y-2">

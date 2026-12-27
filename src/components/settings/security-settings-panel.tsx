@@ -44,7 +44,7 @@ export function SecuritySettingsPanel({ email, onLogout, onDeleteAccount }: Secu
   return (
     <div className="space-y-5">
       <section className="glass-panel hairline-glow rounded-3xl p-5 sm:p-6" aria-labelledby="authentication-title">
-        <h2 id="authentication-title" className="mb-5 text-[10px] font-bold uppercase tracking-widest text-stone-400">Authentication</h2>
+        <h2 id="authentication-title" className="mb-5 text-sm font-bold text-stone-400">Authentication</h2>
         <div className="mb-5 flex flex-wrap items-center gap-4 rounded-2xl border border-stone-100 bg-white/70 p-4">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-stone-200 bg-white shadow-sm" aria-hidden="true">
             <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none">
@@ -70,14 +70,14 @@ export function SecuritySettingsPanel({ email, onLogout, onDeleteAccount }: Secu
             <div key={label} className="flex items-center gap-3 rounded-2xl border border-emerald-100 bg-emerald-50 p-4 text-emerald-700">
               <Icon size={16} aria-hidden="true" />
               <div><p className="text-sm font-semibold">{label}</p><p className="text-xs opacity-75">{description}</p></div>
-              <span className="ml-auto text-[10px] font-bold uppercase tracking-widest opacity-80">Enabled</span>
+              <span className="ml-auto text-sm font-bold opacity-80">Enabled</span>
             </div>
           ))}
         </div>
       </section>
 
       <section className="glass-panel rounded-3xl p-5 sm:p-6" aria-labelledby="session-title">
-        <h2 id="session-title" className="mb-4 text-[10px] font-bold uppercase tracking-widest text-stone-400">Session management</h2>
+        <h2 id="session-title" className="mb-4 text-sm font-bold text-stone-400">Session management</h2>
         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <div><p className="text-sm font-semibold text-stone-900">Sign out of this device</p><p className="mt-0.5 text-xs text-stone-500">Your Nuravya data remains available when you sign back in.</p></div>
           <Button type="button" variant="outline" size="sm" onClick={onLogout}><LogOut size={15} className="mr-2" />Sign out</Button>
@@ -85,7 +85,7 @@ export function SecuritySettingsPanel({ email, onLogout, onDeleteAccount }: Secu
       </section>
 
       <section className="rounded-3xl border border-red-200 bg-white/80 p-5 shadow-sm sm:p-6" aria-labelledby="danger-title">
-        <h2 id="danger-title" className="mb-4 flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-red-500"><AlertTriangle size={13} />Danger zone</h2>
+        <h2 id="danger-title" className="mb-4 flex items-center gap-2 text-sm font-bold text-red-500"><AlertTriangle size={13} />Danger zone</h2>
         {!isConfirming ? (
           <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
             <div><p className="text-sm font-semibold text-stone-900">Delete account</p><p className="mt-0.5 text-xs text-stone-500">Permanently removes your Nuravya profile and associated application data.</p></div>
