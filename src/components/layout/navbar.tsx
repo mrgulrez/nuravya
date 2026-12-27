@@ -45,8 +45,8 @@ export function Navbar() {
         return null;
     }
 
-    // The home page opens on dark footage, so the menu is light until the page scrolls.
-    const onDark = pathname === "/" && !isScrolled
+    // These pages open on a dark picture, so the menu is light until the page scrolls.
+    const onDark = (pathname === "/" || pathname === "/about") && !isScrolled
 
     const navLinks = user
         ? [

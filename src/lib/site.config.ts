@@ -17,6 +17,7 @@ export const BRAND = {
         instagram: "https://instagram.com/nuravya_ai",
         linkedin: "https://linkedin.com/company/nuravya",
     },
+    founder: { name: "Gulrez Alam", linkedin: "https://www.linkedin.com/in/mrgulrez" },
     launchPhase: "Early Access" as const,
 } as const
 

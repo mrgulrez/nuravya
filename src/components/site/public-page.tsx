@@ -7,20 +7,22 @@ import { PageIntro } from "./page-intro"
 import "./site.css"
 
 type PublicPageProps = {
-    title: string
-    description: string
+    title?: string
+    description?: string
     heroActions?: React.ReactNode
+    /** Replaces the standard opening for a page that needs its own. */
+    hero?: React.ReactNode
     /** The closing invitation. Leave out where it would interrupt, such as legal pages. */
     invitation?: string
     invitationAction?: { label: string; href: string }
     children: React.ReactNode
 }
 
-export function PublicPage({ title, description, heroActions, invitation, invitationAction = { label: "Start a free chat", href: "/chat" }, children }: PublicPageProps) {
+export function PublicPage({ title = "", description = "", heroActions, hero, invitation, invitationAction = { label: "Start a free chat", href: "/chat" }, children }: PublicPageProps) {
     return (
         <>
             <main className="bg-day text-night">
-                <PageIntro title={title} description={description}>{heroActions}</PageIntro>
+                {hero ?? <PageIntro title={title} description={description}>{heroActions}</PageIntro>}
                 {children}
                 {invitation && (
                     <section className="bg-glow py-20 text-night md:py-28">
