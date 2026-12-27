@@ -85,7 +85,7 @@ function SettingsContent() {
     email_digests: true,
     milestone_alerts: true,
     weekly_insights: false,
-    chat_reminders: true,
+    chat_reminders: false,
   });
   const [savingNotifs, setSavingNotifs] = useState(false);
   const [notifSaved, setNotifSaved] = useState(false);

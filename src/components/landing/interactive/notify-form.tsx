@@ -7,7 +7,7 @@ import { WEARABLE } from "../content"
 
 type Status = "idle" | "sending" | "sent" | "failed"
 
-export function NotifyForm() {
+export function NotifyForm({ onDark = false }: { onDark?: boolean }) {
     const id = useId()
     const [status, setStatus] = useState<Status>("idle")
 
@@ -36,7 +36,7 @@ export function NotifyForm() {
             <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="sr-only" />
             <div className="flex flex-col gap-3 sm:flex-row">
                 <Input id={id} name="email" type="email" required autoComplete="email" className="rounded-full px-5 text-base text-night placeholder:text-stone-500" placeholder="you@example.com" />
-                <Button type="submit" disabled={status === "sending"} className="shrink-0 rounded-full">
+                <Button type="submit" variant={onDark ? "white" : "default"} disabled={status === "sending"} className="shrink-0 rounded-full">
                     {status === "sending" ? "Sending" : WEARABLE.form.action}
                 </Button>
             </div>

@@ -1,6 +1,6 @@
 "use client"
 
-import { BookOpen, Brain, PanelLeftClose, Plus, Sparkles, Target } from "lucide-react"
+import { BookOpen, Brain, Home, PanelLeftClose, Plus, Settings, Sparkles, Target } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { useEffect, useState } from "react"
@@ -16,14 +16,15 @@ type ConversationSidebarProps = {
     busy: boolean
     onOpen: (session: string, history: ChatMessage[]) => void
     onNew: () => void
-    onClose: () => void
 }
 
 const PLACES = [
-    { href: "/discover", label: "Discover companions", icon: Sparkles },
+    { href: "/", label: "Home", icon: Home },
+    { href: "/discover", label: "Discover", icon: Sparkles },
     { href: "/journal", label: "Journal", icon: BookOpen },
     { href: "/goals", label: "Goals", icon: Target },
     { href: "/memory", label: "Memory", icon: Brain },
+    { href: "/settings", label: "Settings", icon: Settings },
 ]
 
 const time = (date: string | null) => (date ? new Date(date).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "")
@@ -37,8 +38,8 @@ function dayOf(date: string | null) {
     return day.toLocaleDateString("en-IN", { day: "numeric", month: "long" })
 }
 
-/** Past conversations, on wide screens. Opening one continues it: the server reloads its history. */
-export function ConversationSidebar({ currentSession, busy, onOpen, onNew, onClose }: ConversationSidebarProps) {
+/** Past conversations. Opening one continues it: the server reloads its history. */
+export function ConversationList({ currentSession, busy, onOpen, onNew }: ConversationSidebarProps) {
     const [conversations, setConversations] = useState<Conversation[]>([])
     const [error, setError] = useState("")
 
@@ -60,7 +61,7 @@ export function ConversationSidebar({ currentSession, busy, onOpen, onNew, onClo
         try {
             const saved = await apiGet<SavedMessage[]>(`/api/memory/conversations/${conversation.id}/messages`)
             onOpen(conversation.session_id, saved.map((message) => ({
-                id: message.id, sender: message.role === "user" ? "user" : "api", text: message.content, time: time(message.created_at),
+                id: message.id, sender: message.role === "user" ? "user" : "api", text: message.content, at: message.created_at,
             })))
         } catch {
             setError("That conversation didn't open. Try again.")
@@ -68,11 +69,7 @@ export function ConversationSidebar({ currentSession, busy, onOpen, onNew, onClo
     }
 
     return (
-        <aside aria-label="Conversations" className="fixed inset-y-0 left-0 z-[100] hidden w-72 flex-col border-r border-night/10 bg-white text-night lg:flex">
-            <div className="flex h-16 shrink-0 items-center justify-between pl-5 pr-3">
-                <Link href="/" className="flex items-center gap-2.5 text-lg font-semibold"><Image src="/images/NuravyaLogo.svg" alt="" width={24} height={24} />Nuravya</Link>
-                <button type="button" onClick={onClose} aria-label="Hide conversations" className="grid size-11 place-items-center rounded-full text-night/70 hover:bg-day"><PanelLeftClose size={19} aria-hidden="true" /></button>
-            </div>
+        <>
             <div className="px-3">
                 <button type="button" onClick={onNew} disabled={busy} className="flex min-h-11 w-full items-center gap-2.5 rounded-full bg-night px-5 font-semibold text-white transition-colors hover:bg-hour disabled:opacity-60">
                     <Plus size={18} aria-hidden="true" />New conversation
@@ -106,13 +103,26 @@ export function ConversationSidebar({ currentSession, busy, onOpen, onNew, onClo
                     })}
                 </ul>
             </div>
-            <nav aria-label="Your space" className="shrink-0 border-t border-night/10 p-3">
+            <nav aria-label="Your space" className="grid shrink-0 grid-cols-2 border-t border-night/10 p-3">
                 {PLACES.map((place) => (
                     <Link key={place.href} href={place.href} className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-[0.9375rem] font-medium hover:bg-day">
                         <place.icon size={17} aria-hidden="true" className="text-hour" />{place.label}
                     </Link>
                 ))}
             </nav>
+        </>
+    )
+}
+
+/** The list as a fixed column on wide screens. */
+export function ConversationSidebar({ onClose, ...list }: ConversationSidebarProps & { onClose: () => void }) {
+    return (
+        <aside aria-label="Conversations" className="fixed inset-y-0 left-0 z-[100] hidden w-72 flex-col border-r border-night/10 bg-white text-night lg:flex">
+            <div className="flex h-16 shrink-0 items-center justify-between pl-5 pr-3">
+                <Link href="/" className="flex items-center gap-2.5 text-lg font-semibold"><Image src="/images/NuravyaLogo.svg" alt="" width={24} height={24} />Nuravya</Link>
+                <button type="button" onClick={onClose} aria-label="Hide conversations" className="grid size-11 place-items-center rounded-full text-night/70 hover:bg-day"><PanelLeftClose size={19} aria-hidden="true" /></button>
+            </div>
+            <ConversationList {...list} />
         </aside>
     )
 }

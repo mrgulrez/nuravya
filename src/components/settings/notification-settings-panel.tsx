@@ -22,7 +22,7 @@ const OPTIONS = [
   { key: "email_digests", label: "Weekly email digest", description: "A recap of your conversations and recent insights", icon: Mail },
   { key: "milestone_alerts", label: "Milestone achievements", description: "Hear when you reach a new personal milestone", icon: Award },
   { key: "weekly_insights", label: "Insights report", description: "A summary of mood patterns and conversation themes", icon: RefreshCw },
-  { key: "chat_reminders", label: "Check-in reminders", description: "A gentle daily nudge to pause and reflect", icon: Bell },
+  { key: "chat_reminders", label: "Check-ins from Nuravya", description: "A short message on days you haven't chatted, or a follow-up on something you mentioned. Reminders you set yourself aren't affected.", icon: Bell },
 ] as const;
 
 export function NotificationSettingsPanel({ settings, saving, saved, onChange, onSave }: NotificationSettingsPanelProps) {

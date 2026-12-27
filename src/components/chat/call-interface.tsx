@@ -45,8 +45,11 @@ export function CallInterface({ characterName, onEndCall, onNotice }: { characte
     });
     const connectionState = useConnectionState();
 
-    const isRinging = connectionState === ConnectionState.Connecting;
     const isConnected = connectionState === ConnectionState.Connected;
+    // Until the first connection the phone is ringing, whatever the room reports
+    const [hasConnected, setHasConnected] = useState(false);
+    useEffect(() => { if (isConnected) setHasConnected(true); }, [isConnected]);
+    const isRinging = !hasConnected;
 
     const [callDuration, setCallDuration] = useState(0);
     const [agentWaitSeconds, setAgentWaitSeconds] = useState(0);
@@ -155,8 +158,8 @@ export function CallInterface({ characterName, onEndCall, onNotice }: { characte
         const joinTimeout = window.setTimeout(() => {
             endCallRef.current();
             noticeRef.current({
-                title: "Voice agent unavailable",
-                message: "Nuravya couldn't join the call in time, so the call ended before the conversation began. Please try again shortly.",
+                title: "The call didn't connect",
+                message: "Nuravya couldn't join in time, so the call ended before it began. Try again in a minute.",
             });
         }, 25_000);
 
@@ -367,9 +370,6 @@ export function CallInterface({ characterName, onEndCall, onNotice }: { characte
             <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-amber-500/15 blur-[120px] rounded-full pointer-events-none" />
 
             <div className="flex flex-col items-center pt-20 gap-4 relative z-10 w-full">
-                <span className="text-stone-400 text-sm font-medium">
-                    {isRinging ? "Calling..." : isConnected ? "Connected" : "Disconnected"}
-                </span>
                 <div className="flex flex-col items-center gap-2">
                     <div className="w-20 h-20 rounded-2xl overflow-hidden bg-white/10 shadow-lg shadow-black/30 flex items-center justify-center">
                         {characterName ? (
@@ -386,30 +386,22 @@ export function CallInterface({ characterName, onEndCall, onNotice }: { characte
                     </div>
                     <h2 className="text-white text-4xl font-bold tracking-tight">{characterName ?? "Nuravya"}</h2>
                 </div>
-                {isConnected && (
-                    <div className="flex flex-col items-center gap-1">
-                        <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-amber-400 text-lg font-mono tracking-wider flex items-center gap-2">
-                            {formatCallTime(callDuration)}
-                            {isRecording && (
-                                <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 text-xs font-bold tracking-widest animate-pulse">
-                                    <div className="w-1.5 h-1.5 rounded-full bg-red-500" /> REC {formatCallTime(recordingTime)}
-                                </span>
-                            )}
-                        </motion.span>
-                        <span className="text-stone-400 text-xs font-medium">
-                            {(!agentParticipant && participants.length <= 1) ? (agentWaitSeconds >= 10 ? "Still waking the voice agent..." : "Agent joining...") :
-                                assistantState === "listening" ? "Listening..." :
-                                    assistantState === "thinking" ? "Thinking..." :
-                                        assistantState === "speaking" ? "Speaking..." : "Connected"}
-                        </span>
-                    </div>
-                )}
+                <div className="flex min-h-14 flex-col items-center gap-1 text-lg text-white">
+                    <span role="status">
+                        {isRinging ? "Calling" :
+                            !isConnected ? "Reconnecting" :
+                                !hasAgent ? (agentWaitSeconds >= 10 ? "Still connecting. This can take a few seconds more." : "Connecting") :
+                                    assistantState === "thinking" ? "Thinking" :
+                                        assistantState === "speaking" ? "Speaking" : isMicEnabled ? "Listening" : "You're muted"}
+                    </span>
+                    {hasAgent && <span className="tabular-nums text-white/75">{formatCallTime(callDuration)}</span>}
+                    {isRecording && <span className="flex items-center gap-2 text-base"><span className="size-2 rounded-full bg-red-500" aria-hidden="true" />Recording, {formatCallTime(recordingTime)}</span>}
+                </div>
             </div>
 
             <div className="relative z-10 flex items-center justify-center flex-1 w-full">
                 {isRinging ? (
                     <motion.div className="relative">
-                        <motion.div animate={{ scale: [1, 1.3, 1], opacity: [0.5, 0, 0.5] }} transition={{ repeat: Infinity, duration: 2 }} className="absolute -inset-8 rounded-full bg-amber-500/20" />
                         <motion.div animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0, 0.3] }} transition={{ repeat: Infinity, duration: 2, delay: 0.3 }} className="absolute -inset-16 rounded-full bg-amber-500/10" />
                         <div className="w-32 h-32 rounded-full bg-white/15 flex items-center justify-center shadow-2xl ">
                             <PhoneCall size={48} className="text-white" />
@@ -443,7 +435,7 @@ export function CallInterface({ characterName, onEndCall, onNotice }: { characte
                         <button
                             onClick={cycleAudioOutput}
                             disabled={!isNativeApp && audioOutputDevices.length <= 1}
-                            className="w-12 h-12 justify-center items-center rounded-full flex transition-all bg-stone-700/50 text-stone-300 border border-stone-600 hover:bg-stone-600/50 disabled:opacity-30 disabled:hover:bg-stone-700/50"
+                            className="w-14 h-14 justify-center items-center rounded-full flex transition-all bg-stone-700/50 text-stone-300 border border-stone-600 hover:bg-stone-600/50 disabled:opacity-30 disabled:hover:bg-stone-700/50"
                             title="Switch Audio Output"
                             aria-label="Switch audio output"
                         >
@@ -467,7 +459,7 @@ export function CallInterface({ characterName, onEndCall, onNotice }: { characte
                         {isNativeApp ? (
                             <button
                                 onClick={isRecording ? stopRecording : startRecording}
-                                className={`w-12 h-12 justify-center items-center rounded-full flex transition-all ${isRecording
+                                className={`w-14 h-14 justify-center items-center rounded-full flex transition-all ${isRecording
                                     ? "bg-red-500/20 text-red-500 border border-red-500 animate-pulse"
                                     : "bg-stone-700/50 text-red-400 border border-stone-600 hover:bg-stone-600/50"
                                     }`}
@@ -477,7 +469,7 @@ export function CallInterface({ characterName, onEndCall, onNotice }: { characte
                                 {isRecording ? <StopCircle size={22} /> : <Circle size={22} className="fill-red-400" />}
                             </button>
                         ) : (
-                            <div className="w-12 h-12" /> // spacer to maintain layout
+                            <div className="w-14 h-14" /> // spacer to maintain layout
                         )}
                     </div>
                 )}
