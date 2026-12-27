@@ -77,63 +77,6 @@ export const EVERY_PLAN = ["Memory you can see and delete", "All eight companion
 
 export const findPlan = (id: string | undefined): Plan => PLANS.find((plan) => plan.id === id) ?? PLANS[0]
 
-export const FEATURES = [
-    {
-        id: "voice",
-        icon: "Mic",
-        badge: "Core",
-        badgeColor: "amber",
-        title: "Voice-first conversation",
-        description: "Move naturally between text and voice when a spoken conversation feels easier than typing.",
-        stat: { value: "300 min", label: "Core voice time" },
-    },
-    {
-        id: "memory",
-        icon: "Brain",
-        badge: "Memory",
-        badgeColor: "purple",
-        title: "Context that carries forward",
-        description: "Nuravya can remember useful details from prior conversations so you do not have to restart every time.",
-        stat: { value: "Scoped", label: "Per account" },
-    },
-    {
-        id: "personas",
-        icon: "Sparkles",
-        badge: "Personal",
-        badgeColor: "rose",
-        title: "Custom companion styles",
-        description: "Create a companion tone that fits the job: gentle reflection, focused coaching, or a more playful everyday voice.",
-        stat: { value: "5", label: "Pro personas" },
-    },
-    {
-        id: "insights",
-        icon: "BarChart3",
-        badge: "Reflection",
-        badgeColor: "blue",
-        title: "Mood and conversation insights",
-        description: "Review patterns across check-ins and conversations without turning the product into a clinical dashboard.",
-        stat: { value: "Weekly", label: "Useful summaries" },
-    },
-    {
-        id: "always",
-        icon: "Clock",
-        badge: "Daily",
-        badgeColor: "emerald",
-        title: "Available when you need a check-in",
-        description: "Use Nuravya for quick morning plans, late-night thoughts, or a short reset between tasks.",
-        stat: { value: "24/7", label: "Access" },
-    },
-    {
-        id: "private",
-        icon: "Lock",
-        badge: "Trust",
-        badgeColor: "stone",
-        title: "Privacy boundaries users can understand",
-        description: "Conversation data is scoped to your account, protected in transit, and designed around inspectable memory controls.",
-        stat: { value: "Private", label: "By design" },
-    },
-] as const
-
 export const FAQ_ITEMS = [
     {
         q: "Is Nuravya a therapist?",

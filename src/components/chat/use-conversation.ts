@@ -47,7 +47,7 @@ export function useConversation({ characterId, uncapped }: Companion) {
         try {
             const response = await apiFetch("/api/chat", {
                 method: "POST",
-                body: JSON.stringify({ message: text, session_id: target, is_uncapped: uncapped, ...(characterId && { character_id: characterId }) }),
+                body: JSON.stringify({ message: text, session_id: target, is_uncapped: uncapped, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, ...(characterId && { character_id: characterId }) }),
             })
             problem = response.ok ? "failed" : problemFor(response.status)
             if (!response.ok) throw new Error(`Chat returned ${response.status}`)
