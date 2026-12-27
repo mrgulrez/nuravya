@@ -14,7 +14,7 @@ export const HERO = {
         "Talk about your day, or think out loud. Nuravya is an AI companion that listens, remembers, and picks up where you left off.",
     primary: { label: "Meet Nuravya", href: "/chat" },
     secondary: { label: "Explore companions", href: "/discover" },
-    note: "Text chat is free, with no card needed. Live voice calls come with Core and Pro.",
+    note: "Text chat is free, with no card needed. The pendant shown is a concept we're designing, added to the video by computer.",
 } as const
 
 export const HERO_PREVIEW = {
@@ -119,9 +119,22 @@ export const STUDIO = {
         { id: "direct", label: "Direct", greeting: "One thing at a time. What's first?" },
     ] satisfies readonly Temperament[],
     voiceLabel: "Voice",
-    cloneNote: "On Core and Pro you can also upload a clip to create a custom voice. Only use a voice you have permission to use.",
     action: { label: "Create a character in chat", href: "/chat" },
     actionNote: "We'll fill in the form for you. You can change anything before you save.",
+} as const
+
+/** Voice cloning. Matches the form in Settings and what Core and Pro include. */
+export const OWN_VOICE = {
+    title: "Or bring a voice of your own.",
+    description: "Nuravya can learn a voice from one short recording. The next time you call Nuravya, that's the voice that answers.",
+    steps: [
+        { title: "Record about ten seconds", text: "One person, speaking naturally, somewhere quiet. English or Hindi." },
+        { title: "Upload it and give it a name", text: "It's your voice, or you have that person's permission. We ask you to confirm it." },
+        { title: "Call Nuravya", text: "It now speaks to you in that voice. You can switch back at any time." },
+    ],
+    note: "Included with Core and Pro.",
+    action: { label: "See plans", href: "/pricing" },
+    example: { name: "My voice", file: "my-voice.wav", length: "0:12", language: "English", consent: "This is my voice, or I have this person's permission to use it.", button: "Create this voice" },
 } as const
 
 export type Way = { title: string; text: string; link?: { label: string; href: string } }

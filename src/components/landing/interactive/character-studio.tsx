@@ -69,7 +69,6 @@ export function CharacterStudio() {
                         })}
                     </div>
                     <p role="status" className={cn("text-sm", failed && "mt-3")}>{failed ? "That sample didn't play. Check your connection and try it again." : ""}</p>
-                    <p className="mt-4 max-w-[48ch] leading-relaxed text-white/85">{STUDIO.cloneNote}</p>
                 </fieldset>
 
                 <div>

@@ -16,6 +16,8 @@ interface VoiceClonerProps {
 export function VoiceCloner({ hasAccess, onSuccess, onUpgradeClick }: VoiceClonerProps) {
     const [file, setFile] = useState<File | null>(null);
     const [name, setName] = useState("");
+    const [language, setLanguage] = useState("en");
+    const [permitted, setPermitted] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -62,7 +64,9 @@ export function VoiceCloner({ hasAccess, onSuccess, onUpgradeClick }: VoiceClone
         try {
             const formData = new FormData();
             formData.append("file", file);
-            formData.append("name", name);
+            formData.append("name", name.trim());
+            formData.append("language", language);
+            formData.append("has_permission", String(permitted));
 
             const res = await apiFetch("/api/voice-settings/voices/clone", {
                 method: "POST",
@@ -70,20 +74,21 @@ export function VoiceCloner({ hasAccess, onSuccess, onUpgradeClick }: VoiceClone
             });
 
             if (!res.ok) {
-                const errorText = await res.text();
-                throw new Error(`Failed to clone voice: ${errorText}`);
+                const body = await res.json().catch(() => null);
+                throw new Error(typeof body?.detail === "string" ? body.detail : "That clip didn't work. Try another one.");
             }
 
             setModalConfig({
                 isOpen: true,
-                title: "Voice Cloned! 🎉",
-                message: `Your voice "${name}" has been successfully cloned and set as active.`,
+                title: "Your voice is ready",
+                message: `"${name.trim()}" is now the voice you'll hear when you call Nuravya.`,
                 variant: "success",
             });
 
             // Clear form
             setFile(null);
             setName("");
+            setPermitted(false);
             if (fileInputRef.current) fileInputRef.current.value = "";
 
             onSuccess();
@@ -96,8 +101,7 @@ export function VoiceCloner({ hasAccess, onSuccess, onUpgradeClick }: VoiceClone
                 variant: "error",
             });
         } finally {
-            setIsUploading(true);
-            setIsUploading(false); // Reset properly
+            setIsUploading(false);
         }
     };
 
@@ -108,15 +112,17 @@ export function VoiceCloner({ hasAccess, onSuccess, onUpgradeClick }: VoiceClone
                     <Wand2 size={24} />
                 </div>
                 <div>
-                    <h3 className="font-bold text-stone-900">Custom Voice Cloning</h3>
-                    <p className="text-sm text-stone-500">Upload a crisp audio clip to clone your own voice.</p>
+                    <h3 className="font-bold text-stone-900">Use your own voice</h3>
+                    <p className="text-sm text-stone-500">Upload 10 to 60 seconds of one person speaking, with no music or background noise.</p>
                 </div>
             </div>
 
             <div className="space-y-4">
                 <div>
-                    <label className="block text-xs font-semibold text-stone-500 mb-1">Voice Name</label>
+                    <label htmlFor="voice-name" className="block text-sm font-semibold text-stone-600 mb-1">Voice name</label>
                     <Input
+                        id="voice-name"
+                        maxLength={100}
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="e.g. My Custom Voice"
@@ -126,19 +132,27 @@ export function VoiceCloner({ hasAccess, onSuccess, onUpgradeClick }: VoiceClone
                 </div>
 
                 <div>
-                    <label className="block text-xs font-semibold text-stone-500 mb-1">Audio Clip (MP3, WAV)</label>
-                    <div
-                        className={`border-2 border-dashed rounded-xl p-4 text-center cursor-pointer transition-colors ${file ? 'border-amber-400 bg-amber-50' : 'border-stone-200 hover:border-amber-200 bg-stone-50'}`}
-                        onClick={() => hasAccess && !isUploading && fileInputRef.current?.click()}
+                    <label htmlFor="voice-language" className="block text-sm font-semibold text-stone-600 mb-1">Language spoken in the clip</label>
+                    <select
+                        id="voice-language"
+                        value={language}
+                        onChange={(e) => setLanguage(e.target.value)}
+                        disabled={!hasAccess || isUploading}
+                        className="h-12 w-full rounded-xl border border-stone-200 bg-stone-50 px-4 text-stone-900 disabled:opacity-60"
                     >
-                        <input
-                            type="file"
-                            ref={fileInputRef}
-                            onChange={handleFileChange}
-                            accept="audio/mp3,audio/wav,audio/mpeg,audio/x-m4a"
-                            className="hidden"
-                            disabled={!hasAccess || isUploading}
-                        />
+                        <option value="en">English</option>
+                        <option value="hi">Hindi</option>
+                    </select>
+                </div>
+
+                <div>
+                    <p className="block text-sm font-semibold text-stone-600 mb-1">Audio clip (MP3 or WAV, up to 10 MB)</p>
+                    <button
+                        type="button"
+                        disabled={!hasAccess || isUploading}
+                        className={`w-full border-2 border-dashed rounded-xl p-4 text-center cursor-pointer transition-colors ${file ? 'border-amber-400 bg-amber-50' : 'border-stone-200 hover:border-amber-200 bg-stone-50'}`}
+                        onClick={() => fileInputRef.current?.click()}
+                    >
                         {file ? (
                             <div className="flex flex-col items-center gap-2">
                                 <Mic size={24} className="text-amber-500" />
@@ -150,39 +164,55 @@ export function VoiceCloner({ hasAccess, onSuccess, onUpgradeClick }: VoiceClone
                                 <span className="text-sm text-stone-500">Click to select an audio file</span>
                             </div>
                         )}
-                    </div>
+                    </button>
+                    <input
+                        type="file"
+                        ref={fileInputRef}
+                        onChange={handleFileChange}
+                        accept=".mp3,.wav,audio/mpeg,audio/wav"
+                        aria-label="Audio clip"
+                        className="hidden"
+                        disabled={!hasAccess || isUploading}
+                    />
                 </div>
+
+                {hasAccess && (
+                    <label className="flex items-start gap-3 text-sm leading-relaxed text-stone-700">
+                        <input type="checkbox" checked={permitted} onChange={(e) => setPermitted(e.target.checked)} disabled={isUploading} className="mt-0.5 size-5 shrink-0 accent-night" />
+                        This is my voice, or I have this person&apos;s permission to use it.
+                    </label>
+                )}
 
                 {!hasAccess ? (
                     <div className="bg-amber-50 rounded-xl p-4 border border-amber-200 flex items-start gap-3 mt-4">
                         <AlertCircle className="text-amber-600 mt-0.5 shrink-0" size={18} />
                         <div>
-                            <p className="text-sm font-semibold text-amber-900 mb-1">Pro/Core Plan Required</p>
-                            <p className="text-xs text-amber-700 mb-3">Upgrade your plan to unlock custom voice cloning.</p>
+                            <p className="text-sm font-semibold text-amber-900 mb-1">Included with Core and Pro</p>
+                            <p className="text-xs text-amber-700 mb-3">Choose either plan to add a voice of your own.</p>
                             <Button
                                 size="sm"
                                 className="bg-night hover:bg-hour text-white rounded-lg w-full"
                                 onClick={onUpgradeClick}
                             >
-                                Upgrade Plan
+                                See plans
                             </Button>
                         </div>
                     </div>
                 ) : (
                     <Button
                         onClick={handleClone}
-                        disabled={isUploading || !file || !name.trim()}
+                        disabled={isUploading || !file || !name.trim() || !permitted}
                         className="w-full bg-stone-900 hover:bg-stone-800 text-white rounded-xl py-6"
                     >
                         {isUploading ? (
                             <>
                                 <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                                Cloning Voice... (Takes a moment)
+                                Creating your voice…
                             </>
                         ) : (
                             <>
                                 <Wand2 className="mr-2 h-5 w-5" />
-                                Clone & Activate Voice
+                                Create this voice
                             </>
                         )}
                     </Button>

@@ -44,6 +44,9 @@ export function Navbar() {
         return null;
     }
 
+    // The home page opens on dark footage, so the menu is light until the page scrolls.
+    const onDark = pathname === "/" && !isScrolled
+
     const navLinks = user
         ? [
             { href: "/chat", label: "Chat", icon: MessageSquare },
@@ -82,7 +85,7 @@ export function Navbar() {
                         />
                     </div>
                     <div className="hidden flex-col lg:flex">
-                        <span className={cn("text-xl lg:text-2xl font-bold font-heading tracking-tight leading-none transition-colors duration-300", "text-stone-900")}>
+                        <span className={cn("text-xl lg:text-2xl font-bold font-heading tracking-tight leading-none transition-colors duration-300", onDark ? "text-white" : "text-stone-900")}>
                             Nuravya
                         </span>
                     </div>
@@ -98,14 +101,16 @@ export function Navbar() {
                                 href={link.href}
                                 className={cn(
                                     "relative flex items-center gap-1.5 whitespace-nowrap px-2 py-2 text-sm font-medium lg:px-4 transition-colors duration-200 after:absolute after:inset-x-2 lg:after:inset-x-4 after:-bottom-[1.3rem] after:h-0.5 after:origin-left after:bg-ember after:transition-transform after:duration-300",
-                                    isActive
+                                    onDark
+                                        ? "text-white after:scale-x-0 hover:after:scale-x-100"
+                                        : isActive
                                         ? "font-semibold text-stone-950 after:scale-x-100"
                                         : "text-stone-600 hover:text-stone-950 after:scale-x-0 hover:after:scale-x-100"
                                 )}
                                 aria-current={isActive ? "page" : undefined}
                             >
                                 {"icon" in link && link.icon && (
-                                    <link.icon size={15} className={isActive ? "text-amber-600" : "text-stone-400"} />
+                                    <link.icon size={15} className={isActive ? "text-amber-600" : onDark ? "text-white" : "text-stone-400"} />
                                 )}
                                 {link.label}
                             </Link>
@@ -204,10 +209,10 @@ export function Navbar() {
                         </div>
                     ) : (
                         <div className="flex items-center gap-2">
-                            <Button variant="ghost" size="sm" className="text-stone-600" onClick={loginWithGoogle}>
+                            <Button variant="ghost" size="sm" className={onDark ? "text-white hover:text-white" : "text-stone-600"} onClick={loginWithGoogle}>
                                 Log in
                             </Button>
-                            <Button asChild size="sm">
+                            <Button asChild size="sm" className={onDark ? "bg-white bg-none text-stone-900 hover:bg-amber-100" : undefined}>
                                 <Link href="/chat">Start a free chat</Link>
                             </Button>
                         </div>

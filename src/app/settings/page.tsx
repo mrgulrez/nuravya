@@ -502,7 +502,7 @@ function SettingsContent() {
 
                           {/* Custom voice cloner */}
                           <div>
-                            <h2 className="text-sm font-bold text-stone-400 mb-4">Clone Your Voice</h2>
+                            <h2 className="text-sm font-bold text-stone-400 mb-4">Your own voice</h2>
                             <VoiceCloner hasAccess={hasCore} onSuccess={fetchVoices} onUpgradeClick={() => router.push("/pricing")} />
                           </div>
 

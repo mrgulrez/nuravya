@@ -7,6 +7,7 @@ import { Hero } from "@/components/landing/sections/hero";
 import { Manifesto } from "@/components/landing/sections/manifesto";
 import { Memory } from "@/components/landing/sections/memory";
 import { Moments } from "@/components/landing/sections/moments";
+import { OwnVoice } from "@/components/landing/sections/own-voice";
 import { Plans } from "@/components/landing/sections/plans";
 import { Privacy } from "@/components/landing/sections/privacy";
 import { Questions } from "@/components/landing/sections/questions";
@@ -26,6 +27,7 @@ export default function Home() {
         <Memory />
         <Characters />
         <Studio />
+        <OwnVoice />
         <Moments />
         <Wearable />
         <Privacy />
