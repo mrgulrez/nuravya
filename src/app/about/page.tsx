@@ -43,7 +43,7 @@ const BELIEFS = [
                     <div><dt className="text-white/80">Tele-MANAS</dt><dd className="landing-display mt-1 text-4xl md:text-5xl"><a href="tel:14416" className="underline-offset-8 hover:underline">14416</a></dd></div>
                     <div><dt className="text-white/80">Emergency</dt><dd className="landing-display mt-1 text-4xl md:text-5xl"><a href="tel:112" className="underline-offset-8 hover:underline">112</a></dd></div>
                 </dl>
-                <Link href="/science" className="mt-7 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Helplines in other countries</Link>
+                <Link href="/science#helplines" className="mt-7 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Helplines in other countries</Link>
             </div>
         ),
     },

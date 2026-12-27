@@ -1,78 +1,83 @@
 import Link from "next/link"
 import { Heading } from "@/components/landing/ui/heading"
 import { Block, PublicPage } from "@/components/site/public-page"
+import { ReplyAnatomy } from "@/components/site/reply-anatomy"
 
-/** Order matters here: this is what happens in one exchange. */
-const STEPS = [
-    { title: "You say something", text: "Type it or say it. If you're on a call, your speech is turned into text first." },
-    { title: "It looks for what matters", text: "Nuravya searches your own saved memories for anything related, such as a name, a plan or a worry you mentioned before." },
-    { title: "It answers you", text: "A language model writes the reply using that context and the personality you chose. On a call, it is spoken aloud." },
-    { title: "It keeps the useful parts", text: "Every few messages, new facts, goals and things worth following up are saved to your account. You can see saved facts and delete them." },
+/** Each line describes what the backend does today. Check it there before changing it here. */
+const AFTERWARDS = [
+    { when: "After each reply", text: "Your message and the answer are encrypted and saved to your account, with a guess at how you were feeling." },
+    { when: "Every few messages", text: "It reads back over the recent conversation and notes anything worth keeping: a new fact, a goal, or something to ask about later." },
+    { when: "On a call", text: "Your speech is turned into text, and the reply is spoken. The call starts with your saved facts, goals and recent moods, but it doesn't search your older chats." },
+    { when: "When you delete a fact", text: "The note is gone. The chat it came from stays until you delete that too, so remove both if you want it forgotten." },
+]
+
+const LIMITS = [
+    "It isn't a therapist or a medical device. It can't diagnose or treat anything.",
+    "It hasn't been tested in clinical trials, and we don't claim it improves any condition.",
+    "It can be wrong, and it can misremember. Check anything important.",
 ]
 
 const HELPLINES = [
-    { place: "India", line: "Tele-MANAS 14416, or 112 in an emergency" },
-    { place: "US and Canada", line: "Call or text 988" },
-    { place: "UK and Ireland", line: "Samaritans 116 123" },
+    { place: "India", name: "Tele-MANAS", number: "14416" },
+    { place: "US and Canada", name: "Call or text", number: "988" },
+    { place: "UK and Ireland", name: "Samaritans", number: "116 123" },
 ]
 
-export default function ApproachPage() {
+const link = "inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+
+export default function HowItWorksPage() {
     return (
-        <PublicPage
-            title="How Nuravya listens, and where it stops."
-            description="A plain explanation of what happens when you talk to it, what it can't do, and where to turn when you need a person."
-            invitation="See how it feels for yourself."
-        >
+        <PublicPage hero={<ReplyAnatomy />} invitation="Now ask it something yourself.">
             <Block>
-                <Heading className="max-w-[18ch]">What happens when you talk.</Heading>
-                <ol className="mt-14 grid gap-x-20 gap-y-12 md:grid-cols-2">
-                    {STEPS.map((step, index) => (
-                        <li key={step.title} className="flex gap-6">
-                            <span aria-hidden="true" className="landing-display text-5xl text-hour/60">{index + 1}</span>
-                            <div>
-                                <h3 className="text-2xl font-semibold">{step.title}</h3>
-                                <p className="mt-3 max-w-[44ch] text-lg leading-relaxed text-night/80">{step.text}</p>
-                            </div>
-                        </li>
+                <Heading className="max-w-[16ch]">What it does with what you said.</Heading>
+                <dl className="mt-12 md:mt-16">
+                    {AFTERWARDS.map((item) => (
+                        <div key={item.when} className="grid gap-x-16 gap-y-2 border-t border-night/15 py-7 md:grid-cols-[1fr_1.6fr] md:py-9">
+                            <dt className="font-heading text-2xl font-semibold">{item.when}</dt>
+                            <dd className="max-w-[56ch] text-lg leading-relaxed text-night/85">{item.text}</dd>
+                        </div>
                     ))}
-                </ol>
+                </dl>
+                <Link href="/security" className={`${link} mt-4`}>Read how your data is handled</Link>
             </Block>
 
             <Block className="bg-[#DCE6F8]">
-                <div className="grid gap-12 lg:grid-cols-2 lg:gap-24">
-                    <Heading className="max-w-[13ch]">What it is not.</Heading>
-                    <div className="space-y-6 text-lg leading-relaxed text-night/85 md:text-xl">
-                        <p>Nuravya is not a therapist or a medical device. It can&apos;t diagnose, treat or assess anything.</p>
-                        <p>It hasn&apos;t been tested in clinical trials, and we don&apos;t claim that it improves any condition.</p>
-                        <p>Mood patterns are automated guesses from your words. Read them as a mirror, not a measurement.</p>
-                        <p>It can be wrong, and it can misremember. Check anything important.</p>
+                <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-24">
+                    <div>
+                        <Heading className="max-w-[14ch]">It guesses. Sometimes it&apos;s wrong.</Heading>
+                        <p className="mt-6 max-w-[46ch] text-lg leading-relaxed text-night/85 md:text-xl">The mood patterns you see come from your words alone. It can&apos;t see your face, and sarcasm can fool it.</p>
+                        <ul className="mt-8 max-w-[50ch] space-y-4 text-lg leading-relaxed text-night/85">
+                            {LIMITS.map((text) => <li key={text}>{text}</li>)}
+                        </ul>
                     </div>
+                    <figure className="rounded-[2rem] bg-white p-7 md:p-10">
+                        <p className="ml-auto w-fit max-w-[26ch] rounded-3xl rounded-br-md bg-night px-6 py-4 text-lg text-white md:text-xl">Oh great. Another Monday.</p>
+                        <dl className="mt-8 grid grid-cols-2 gap-6">
+                            <div><dt className="text-night/75">It might guess</dt><dd className="landing-display mt-1 text-3xl md:text-4xl">Joy</dd></div>
+                            <div><dt className="text-night/75">You meant</dt><dd className="landing-display mt-1 text-3xl md:text-4xl">Not joy</dd></div>
+                        </dl>
+                        <figcaption className="mt-8 border-t border-night/15 pt-5 text-night/75">A made-up example of how a guess can miss.</figcaption>
+                    </figure>
                 </div>
             </Block>
 
-            <Block>
-                <div className="grid gap-12 lg:grid-cols-2 lg:gap-24">
-                    <div>
-                        <Heading className="max-w-[14ch]">When you need a person.</Heading>
-                        <p className="mt-6 max-w-[48ch] text-lg leading-relaxed text-night/80">
-                            If a text message mentions suicide or self-harm, Nuravya shows helplines straight away. That check is automatic and can miss things. Nobody monitors conversations, so please don&apos;t rely on it in an emergency.
-                        </p>
+            <section id="helplines" className="scroll-mt-20 bg-night text-white">
+                <Block>
+                    <div className="grid gap-x-24 gap-y-6 lg:grid-cols-2">
+                        <Heading className="max-w-[12ch]">When you need a person.</Heading>
+                        <p className="max-w-[50ch] text-lg leading-relaxed text-white/85">If a text message mentions suicide or self-harm, Nuravya shows these helplines straight away. That check is automatic and can miss things. Nobody monitors conversations, so please don&apos;t rely on it in an emergency.</p>
                     </div>
-                    <dl className="flex flex-col gap-6 rounded-[2rem] bg-night p-8 text-white md:p-10">
+                    <dl className="mt-12 grid gap-10 sm:grid-cols-3">
                         {HELPLINES.map((item) => (
                             <div key={item.place}>
-                                <dt className="text-white/80">{item.place}</dt>
-                                <dd className="mt-1 text-xl font-semibold">{item.line}</dd>
+                                <dt className="text-lg text-white/85">{item.place}<br />{item.name}</dt>
+                                <dd className="landing-display mt-2 text-5xl md:text-6xl"><a href={`tel:${item.number.replace(" ", "")}`} className="underline-offset-8 hover:underline focus-visible:outline-white">{item.number}</a></dd>
                             </div>
                         ))}
-                        <div>
-                            <dt className="text-white/80">Anywhere else</dt>
-                            <dd className="mt-1 text-xl font-semibold"><a className="underline underline-offset-4" href="https://findahelpline.com" rel="noopener noreferrer" target="_blank">findahelpline.com</a></dd>
-                        </div>
                     </dl>
-                </div>
-                <Link href="/security" className="mt-14 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Read how your data is handled</Link>
-            </Block>
+                    <p className="mt-12 text-lg leading-relaxed text-white/85">In immediate danger in India, call <a href="tel:112" className="font-semibold text-white underline underline-offset-4 focus-visible:outline-white">112</a>. Anywhere else, find a line at <a href="https://findahelpline.com" target="_blank" rel="noopener noreferrer" className="font-semibold text-white underline underline-offset-4 focus-visible:outline-white">findahelpline.com</a>.</p>
+                </Block>
+            </section>
         </PublicPage>
     )
 }

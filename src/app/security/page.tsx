@@ -1,61 +1,71 @@
 import Link from "next/link"
+import { Container } from "@/components/landing/ui/container"
 import { Heading } from "@/components/landing/ui/heading"
+import { CipherDemo } from "@/components/site/cipher-demo"
 import { Block, PublicPage } from "@/components/site/public-page"
 
-const PRACTICES = [
-    { title: "Conversations are encrypted before they're stored", text: "Each account's messages, including call transcripts, are encrypted with AES-256 before they reach the database." },
-    { title: "Your history belongs to your account", text: "Every request for a memory, character or conversation is checked against the account that's signed in." },
-    { title: "Calls are saved as text, not audio", text: "We don't store recordings of your calls. We keep an encrypted transcript so your companion can remember the conversation." },
-    { title: "We don't sell your conversations", text: "Nuravya is paid for by subscriptions." },
+/** Every answer here was checked against the backend. Check again before changing one. */
+const READERS = [
+    { who: "You", answer: "Yes", why: "Whenever you're signed in." },
+    { who: "Another Nuravya user", answer: "No", why: "Every request is checked against the account that's signed in." },
+    { who: "Someone with a copy of the database", answer: "Not your messages", why: "Messages and call transcripts are scrambled. Journal entries, goals and saved facts don't have that extra layer yet." },
+    { who: "Nuravya's servers", answer: "Yes", why: "They have to read a message to answer it, so they hold the key. This is not end-to-end encryption." },
+    { who: "The AI and speech services we use", answer: "What they need", why: "Text or call audio goes to them so they can write or speak a reply. They handle it under their own terms." },
+    { who: "Advertisers", answer: "No", why: "We don't sell your conversations. Subscriptions pay for Nuravya." },
 ]
 
-const LIMITS = [
-    "To answer you, message text and call audio go to the AI and speech services we use. They process it under their own terms.",
-    "This is not end-to-end encryption. Our servers have to read a message to reply to it.",
-    "Journal entries and saved facts are kept in your account but don't have the extra encryption messages do yet.",
-    "We have no independent security certification. When we earn one, we'll say so here.",
+const FORGET = [
+    { what: "One fact", how: "Open the memory panel in chat and delete it." },
+    { what: "One conversation", how: "Open Memory and delete it from the list." },
+    { what: "Everything it learned", how: "Choose Delete everything in Memory. Your goals and reminders stay until you remove them." },
+    { what: "Your whole account", how: "Go to Settings, then Security. Your data and any voice you made are deleted, and a paid plan stops renewing." },
 ]
+
+const link = "inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
 
 export default function SecurityPage() {
     return (
         <PublicPage
-            title="You're telling it personal things. Here's what happens to them."
-            description="What we protect, what we can't promise yet, and how to erase all of it."
+            hero={
+                <section className="bg-night pb-20 pt-14 text-white md:pb-28 md:pt-40">
+                    <Container>
+                        <Heading as="h1" className="mb-10 max-w-[18ch] md:mb-14 md:text-[clamp(2.8rem,5.4vw,4.75rem)]">You tell it personal things. We scramble them.</Heading>
+                        <CipherDemo />
+                    </Container>
+                </section>
+            }
         >
             <Block>
-                <Heading className="max-w-[16ch]">How we look after it.</Heading>
-                <dl className="mt-14 grid gap-x-20 gap-y-12 md:grid-cols-2">
-                    {PRACTICES.map((item) => (
-                        <div key={item.title}>
-                            <dt className="max-w-[26ch] text-2xl font-semibold leading-snug">{item.title}</dt>
-                            <dd className="mt-3 max-w-[48ch] text-lg leading-relaxed text-night/80">{item.text}</dd>
+                <Heading className="max-w-[14ch]">Who can read what you say?</Heading>
+                <dl className="mt-12 md:mt-16">
+                    {READERS.map((item) => (
+                        <div key={item.who} className="grid gap-x-10 gap-y-1 border-t border-night/15 py-7 md:grid-cols-[1.1fr_0.8fr_1.6fr] md:items-baseline">
+                            <dt className="text-lg md:text-xl">{item.who}</dt>
+                            <dd className="font-heading text-2xl font-semibold">{item.answer}</dd>
+                            <dd className="max-w-[52ch] text-lg leading-relaxed text-night/80">{item.why}</dd>
                         </div>
                     ))}
                 </dl>
+                <p className="mt-6 max-w-[62ch] text-lg leading-relaxed text-night/80">We don&apos;t keep recordings of your calls, only the encrypted text. We have no independent security certification. When we earn one, we&apos;ll say so here.</p>
             </Block>
 
             <Block className="bg-[#DCE6F8]">
-                <div className="grid gap-12 lg:grid-cols-2 lg:gap-24">
-                    <Heading className="max-w-[14ch]">What you should know first.</Heading>
-                    <ul className="space-y-6 text-lg leading-relaxed text-night/85 md:text-xl">
-                        {LIMITS.map((limit) => <li key={limit}>{limit}</li>)}
-                    </ul>
-                </div>
-            </Block>
-
-            <Block>
-                <div className="grid gap-12 lg:grid-cols-2 lg:gap-24">
-                    <Heading className="max-w-[14ch]">How to make it forget.</Heading>
-                    <div className="space-y-6 text-lg leading-relaxed text-night/85 md:text-xl">
-                        <p><strong>One thing.</strong> Open the memory panel in chat and delete the fact.</p>
-                        <p><strong>One conversation.</strong> Open Memory and delete it from the list.</p>
-                        <p><strong>Everything it learned.</strong> Choose Delete everything in Memory. Your goals and reminders stay until you remove them.</p>
-                        <p><strong>Your account.</strong> Delete it in Settings, under Security, and your data goes with it.</p>
-                        <p className="flex flex-wrap gap-x-8 pt-2 text-base">
-                            <Link href="/privacy" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Read the privacy policy</Link>
-                            <Link href="/contact" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Report a security problem</Link>
+                <div className="grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-24">
+                    <div>
+                        <Heading className="max-w-[10ch]">How to make it forget.</Heading>
+                        <p className="mt-8 flex flex-col items-start gap-1">
+                            <Link href="/privacy" className={link}>Read the privacy policy</Link>
+                            <Link href="/contact" className={link}>Report a security problem</Link>
                         </p>
                     </div>
+                    <dl className="space-y-8">
+                        {FORGET.map((item) => (
+                            <div key={item.what}>
+                                <dt className="font-heading text-2xl font-semibold">{item.what}</dt>
+                                <dd className="mt-1 max-w-[52ch] text-lg leading-relaxed text-night/85">{item.how}</dd>
+                            </div>
+                        ))}
+                    </dl>
                 </div>
             </Block>
         </PublicPage>

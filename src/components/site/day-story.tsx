@@ -72,7 +72,7 @@ const DAY = [
     },
     {
         id: "evening", time: "6:05 PM", title: "Call when typing is too much.",
-        text: "Talk out loud on the way home. It brings the same memories to the call, so you can start in the middle. Calls come with Core and Pro.",
+        text: "Talk out loud on the way home. It already knows your goals and the facts you've shared, so you can start in the middle. Calls come with Core and Pro.",
         phone: <CallPhone name="Nuravya" speaking={false} getVoice={silent} time="6:05" length="12:04" />,
         sky: "linear-gradient(#FBDDB8, #FFC98F 50%, #FFC08A calc(100% - 9rem), #8C7FB0)",
     },

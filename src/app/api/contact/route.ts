@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
 import { z } from 'zod';
+import { CONTACT_TOPICS } from '@/lib/contact-topics';
 import {
     enforcePublicFormLimit,
     escapeHtml,
@@ -12,6 +13,7 @@ const contactSchema = z.object({
     lastName: z.string().trim().max(80).default(''),
     email: z.string().trim().email().max(254),
     message: z.string().trim().min(10).max(4_000),
+    topic: z.enum(CONTACT_TOPICS).default('Something else'),
     website: z.string().max(0).optional(),
 }).strict();
 
@@ -45,7 +47,7 @@ export async function POST(request: Request) {
             return noStoreJson({ error: 'Please check the form and try again.' }, { status: 400 });
         }
 
-        const { firstName, lastName, email, message, website } = parsed.data;
+        const { firstName, lastName, email, message, topic, website } = parsed.data;
         if (website) return noStoreJson({ success: true, message: 'Message received' });
 
         const transporter = createTransporter();
@@ -65,12 +67,13 @@ export async function POST(request: Request) {
             from: FROM,
             to: ADMIN_TO,
             replyTo: email,
-            subject: `New contact message from ${firstName} ${lastName}`.replace(/[\r\n]/g, ' '),
+            subject: `${topic}: message from ${firstName} ${lastName}`.trim().replace(/[\r\n]/g, ' '),
             html: `
                 <div style="font-family: sans-serif; color: #292524; max-width: 600px; margin: 0 auto; border: 1px solid #E7E5E4; padding: 20px; border-radius: 8px;">
                     <h2 style="color: #F59E0B; margin-top: 0;">New Contact Message ✉️</h2>
                     <p><strong>Name:</strong> ${safeFirstName} ${safeLastName}</p>
                     <p><strong>Email:</strong> ${safeEmail}</p>
+                    <p><strong>About:</strong> ${topic}</p>
                     <p><strong>Message:</strong></p>
                     <div style="background-color: #F5F5F4; padding: 15px; border-radius: 8px;">
                         ${safeMessage}
@@ -90,7 +93,7 @@ export async function POST(request: Request) {
                     <div style="font-family: sans-serif; color: #292524; max-width: 600px; margin: 0 auto;">
                         <h1 style="color: #F59E0B;">Message Received ✅</h1>
                         <p>Hi ${safeFirstName},</p>
-                        <p>Thanks for reaching out! We'll get back to you within 24 hours.</p>
+                        <p>Thanks for writing. We've got your message and we'll reply to this address.</p>
                         <div style="border-left: 4px solid #F59E0B; padding-left: 15px; margin: 20px 0; color: #78716C;">
                             <p>“${safeMessage}”</p>
                         </div>

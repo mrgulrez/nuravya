@@ -1,113 +1,123 @@
-import { Metadata } from "next";
-import { Block, PublicPage } from "@/components/site/public-page";
+import type { Metadata } from "next"
+import Link from "next/link"
+import { LegalPage, type LegalSection } from "@/components/site/legal-page"
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | Nuravya AI",
-  description: "Privacy Policy for Nuravya AI. Learn how we collect, use, and protect your data.",
-};
+    title: "Privacy Policy | Nuravya AI",
+    description: "What Nuravya collects, why it needs it, which companies are involved, and how to delete it.",
+}
 
-export default function PrivacyPolicy() {
-  return (
-    <PublicPage title="Privacy, in plain language." description="What Nuravya collects, why it needs it, who else is involved, and what you control.">
-      <Block>
-        <div className="reading space-y-12">
-          <p>Last updated: August 27, 2026</p>
-            <section>
-              <h2>1. Introduction</h2>
-              <p>
-                Welcome to Nuravya AI ("we," "our," or "us"). We are committed to protecting your personal information and your right to privacy. If you have any questions or concerns about this privacy notice, or our practices with regards to your personal information, please contact us.
-              </p>
-              <p className="mt-4">
-                This Privacy Policy applies to all information collected through our website, mobile application, and any related services, sales, marketing or events (we refer to them collectively in this Privacy Policy as the "Services").
-              </p>
-            </section>
+/** Companies that handle personal data for us. Update this whenever the product starts or stops using one. */
+const COMPANIES = [
+    { name: "OpenAI and OpenRouter", job: "Write replies and work out what a message is about. They receive your messages and the memories relevant to them. OpenRouter passes requests on to the companies that run the AI models." },
+    { name: "Deepgram", job: "Turns your speech into text." },
+    { name: "Cartesia", job: "Speaks the replies. If you make a voice from a recording, it receives that recording and keeps the voice." },
+    { name: "LiveKit", job: "Carries the audio during a live call." },
+    { name: "Pinecone", job: "Helps find related moments from past chats. It holds encrypted text and a numerical fingerprint of each message." },
+    { name: "Google Firebase", job: "Signs you in and delivers notifications to your phone." },
+    { name: "Razorpay", job: "Takes payments. We never see or store your full card number." },
+    { name: "Render and Vercel", job: "Run our servers and website." },
+    { name: "GoDaddy", job: "Delivers our email." },
+]
 
-            <section>
-              <h2>2. Information We Collect</h2>
-              <h3 className="text-lg font-medium text-stone-800 mb-2">Personal Information You Disclose to Us</h3>
-              <p className="mb-4">
-                We collect personal information that you voluntarily provide to us when you register for the Services, express an interest in obtaining information about us or our products, participate in activities on the Services, or otherwise contact us.
-              </p>
-              <ul className="list-disc pl-6 space-y-2">
-                <li><strong>Account Data:</strong> We receive account identifiers, display name, email address, and profile image from the authentication provider you choose.</li>
-                <li><strong>Voice and Interaction Data:</strong> When you use voice features, audio is sent to speech-processing providers to transcribe or synthesize the requested conversation. We store conversation text and usage records; the application does not currently claim to derive biometric identity or medical indicators.</li>
-                <li><strong>Memory and Context:</strong> To provide continuity, we may store preferences, relationships, routines, goals, and other facts you choose to share during conversations.</li>
-                <li><strong>Integration Data (Future Services):</strong> If you connect third-party accounts (e.g., calendars, health apps), we collect relevant data from those services to enhance the companion's awareness.</li>
-              </ul>
-            </section>
+const SECTIONS: LegalSection[] = [
+    {
+        id: "about", title: "About this policy",
+        body: <p>This policy covers the Nuravya website, the mobile app and the services connected to them. &ldquo;We&rdquo; means Nuravya AI.</p>,
+    },
+    {
+        id: "collect", title: "What we collect",
+        body: (
+            <ul>
+                <li><strong>Your account.</strong> Your name, email address, profile picture and an account ID, from the sign-in service you use.</li>
+                <li><strong>Your conversations.</strong> The messages you send and the replies, including a written transcript of voice calls. We don&apos;t keep recordings of calls.</li>
+                <li><strong>What it remembers.</strong> Facts, goals, reminders and journal entries made from your conversations or added by you.</li>
+                <li><strong>Guesses about your mood.</strong> Software labels messages with a likely emotion. These labels are not medical information and can be wrong.</li>
+                <li><strong>Voices you make.</strong> A recording you choose to upload is sent to our voice provider to create the voice. We keep the voice&apos;s name and ID, not the recording.</li>
+                <li><strong>Use and payments.</strong> How many messages and call minutes you&apos;ve used, your plan, and payment reference numbers.</li>
+                <li><strong>Notifications.</strong> A token for your phone, if you allow notifications.</li>
+                <li><strong>Messages to us.</strong> What you write in the contact form, or your email address if you ask for news about the wearable.</li>
+            </ul>
+        ),
+    },
+    {
+        id: "use", title: "How we use it",
+        body: (
+            <>
+                <ul>
+                    <li>To reply to you, remember what matters and send the reminders you ask for.</li>
+                    <li>To run your account, take payments and apply your plan&apos;s limits.</li>
+                    <li>To fix faults, prevent misuse and improve the product.</li>
+                    <li>To tell you about changes to the service or to these policies.</li>
+                </ul>
+                <p>We do not claim a blanket right to train public AI models on private conversations.</p>
+            </>
+        ),
+    },
+    {
+        id: "share", title: "Who else is involved",
+        body: (
+            <>
+                <p><strong>We do not sell your personal information.</strong> These companies process it for us so that Nuravya can work, each under its own terms:</p>
+                <dl>{COMPANIES.map((company) => <div key={company.name}><dt>{company.name}</dt><dd>{company.job}</dd></div>)}</dl>
+                <p>We may also share information with your consent, to comply with the law, to protect someone&apos;s rights, or to fulfil business obligations. Some of these companies may process data outside your country.</p>
+            </>
+        ),
+    },
+    {
+        id: "security", title: "How we protect it",
+        body: <p>Messages and call transcripts are encrypted before they are stored. Journal entries, goals and saved facts don&apos;t have that extra layer yet. No system is completely secure, and we can&apos;t promise that ours is. The <Link href="/security">security page</Link> explains who can read what.</p>,
+    },
+    {
+        id: "keep", title: "How long we keep it",
+        body: (
+            <>
+                <p>We keep your information while you have an account, unless you delete it sooner. You can delete a fact, a conversation, everything Nuravya has learned, or your whole account.</p>
+                <p>Deleting your account removes your data from our database and our memory search, deletes any voice you made and stops your plan from renewing. Payment companies may have to keep their own records.</p>
+            </>
+        ),
+    },
+    {
+        id: "rights", title: "Your rights",
+        body: (
+            <>
+                <p>Depending on where you live, you may have the right to:</p>
+                <ul>
+                    <li>see your personal information and get a copy of it</li>
+                    <li>correct it or have it deleted</li>
+                    <li>limit how we use it</li>
+                    <li>move it to another service</li>
+                </ul>
+                <p>You can do much of this in Memory and Settings. For anything else, write to us. You can turn check-in messages on or off in Settings.</p>
+            </>
+        ),
+    },
+    {
+        id: "children", title: "Children",
+        body: <p>We don&apos;t knowingly collect information from children under 13 or market to them. By using Nuravya, you confirm that you are at least 13, or that you are a parent or guardian who agrees to a child using it.</p>,
+    },
+    {
+        id: "changes", title: "Changes to this policy",
+        body: <p>When this policy changes, we&apos;ll update the date at the top. The new version applies from when it is published.</p>,
+    },
+    {
+        id: "contact", title: "Contact us",
+        body: <p>Write to <a href="mailto:privacy@nuravya.com">privacy@nuravya.com</a>.</p>,
+    },
+]
 
-            <section>
-              <h2>3. How We Use Your Information</h2>
-              <p className="mb-4">
-                We use personal information collected via our Services for a variety of business purposes described below:
-              </p>
-              <ul className="list-disc pl-6 space-y-2">
-                <li><strong>To provide and manage the Services:</strong> We use your information to facilitate account creation, authentication, and to deliver the real-time AI companion experience you request.</li>
-                <li><strong>To personalize the experience:</strong> We use memory graphs and interaction logs to tailor the AI's personality, responses, and proactive reminders to your specific needs.</li>
-                <li><strong>To operate and improve the product:</strong> We use service and usage information to debug failures, protect the platform, and improve product behavior. We do not claim a blanket right to train public models on private conversations.</li>
-                <li><strong>To process payments:</strong> Subscription checkout and billing are handled through Razorpay; Nuravya does not store full payment-card details.</li>
-                <li><strong>To communicate with you:</strong> To send administrative information to you, such as updates to our terms, conditions, and policies.</li>
-              </ul>
-            </section>
-
-            <section>
-              <h2>4. Data Sharing and Disclosure</h2>
-              <p>
-                We only share information with your consent, to comply with laws, to provide you with services, to protect your rights, or to fulfill business obligations. We may share your data with third-party vendors, service providers, contractors, or agents who perform services for us or on our behalf and require access to such information to do that work (e.g., email delivery via Nodemailer/SMTP, hosting services on Vercel).
-              </p>
-              <p className="mt-4 font-semibold">
-                We do NOT sell your personal information to third parties.
-              </p>
-            </section>
-
-            <section>
-              <h2>5. Data Security</h2>
-              <p>
-                We have implemented appropriate technical and organizational security measures designed to protect the security of any personal information we process. However, despite our safeguards and efforts to secure your information, no electronic transmission over the Internet or information storage technology can be guaranteed to be 100% secure.
-              </p>
-            </section>
-
-            <section>
-              <h2>6. Your Privacy Rights</h2>
-              <p className="mb-4">
-                Depending on your location, you may have certain rights regarding your personal information, including the right to:
-              </p>
-              <ul className="list-disc pl-6 space-y-2">
-                <li>Request access and obtain a copy of your personal information.</li>
-                <li>Request rectification or erasure of your data, including wiping specific AI "memories" or conversation logs.</li>
-                <li>Restrict the processing of your personal information.</li>
-                <li>If applicable, to data portability.</li>
-              </ul>
-              <p className="mt-4">
-                To exercise any of these rights, please use the settings available within your Nuravya AI account dashboard, or contact us. You can easily opt-out of promotional communications or request account deletion at any time.
-              </p>
-            </section>
-
-            <section>
-              <h2>7. Children's Privacy</h2>
-              <p>
-                We do not knowingly solicit data from or market to children under 13 years of age. By using the Services, you represent that you are at least 13 or that you are the parent or guardian of such a minor and consent to such minor dependent's use of the Services.
-              </p>
-            </section>
-
-            <section>
-              <h2>8. Updates to this Policy</h2>
-              <p>
-                We may update this privacy notice from time to time. The updated version will be indicated by an updated "Revised" date and the updated version will be effective as soon as it is accessible. We encourage you to review this privacy notice frequently to be informed of how we are protecting your information.
-              </p>
-            </section>
-
-            <section>
-              <h2>9. Contact Us</h2>
-              <p>
-                If you have questions or comments about this notice, you may email us at:
-              </p>
-              <p className="mt-2 font-semibold">
-                privacy@nuravya.com
-              </p>
-            </section>
-        </div>
-      </Block>
-    </PublicPage>
-  );
+export default function PrivacyPage() {
+    return (
+        <LegalPage
+            title="Your privacy, plainly."
+            updated="27 December 2026"
+            summary={[
+                "We keep your messages so Nuravya can remember them. They're encrypted before they're stored.",
+                "Other companies help write and speak the replies. Every one that handles your data is named below.",
+                "We don't sell your information.",
+                "You can delete any of it, or all of it, at any time.",
+            ]}
+            sections={SECTIONS}
+        />
+    )
 }

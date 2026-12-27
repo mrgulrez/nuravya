@@ -3,25 +3,18 @@
 import { useAuth } from "@/components/auth/auth-provider";
 import { Heading } from "@/components/landing/ui/heading";
 import { Block, PublicPage } from "@/components/site/public-page";
+import { Container } from "@/components/landing/ui/container";
 import { PlanCards } from "@/components/site/plan-cards";
+import { PlanFinder } from "@/components/site/plan-finder";
 import { useCheckout } from "@/components/site/use-checkout";
 import { Button } from "@/components/ui/button";
 import { StatusModal } from "@/components/ui/success-modal";
-import { PLANS, type Plan } from "@/lib/site.config";
-
-const COMPARE: readonly { label: string; value: (plan: Plan) => string }[] = [
-  { label: "Text messages a month", value: (plan) => plan.textMessages.toLocaleString("en-IN") },
-  { label: "Voice minutes a month", value: (plan) => (plan.voiceMinutes ? String(plan.voiceMinutes) : "None") },
-  { label: "Goals, reminders and journal", value: () => "Yes" },
-  { label: "Mood insights", value: (plan) => (plan.id === "free" ? "No" : "Yes") },
-  { label: "Ready-made voices", value: (plan) => ({ free: "2", core: "5", pro: "6" })[plan.id] },
-  { label: "Create a voice from a clip", value: (plan) => (plan.id === "free" ? "No" : "Yes") },
-];
+import { type Plan } from "@/lib/site.config";
 
 const QUESTIONS = [
   { q: "Which currency am I charged in?", a: "Indian rupees. If your card is in another currency, your bank sets the exchange rate." },
   { q: "What happens if I cancel?", a: "Your plan stops renewing and stays active until the end of the period you've paid for. Then you move to Free." },
-  { q: "What if I run out of voice minutes?", a: "Calls pause until next month. You can keep chatting by text." },
+  { q: "What if I run out?", a: "Calls or messages pause until the 1st of next month. We never charge extra." },
   { q: "How do I pay?", a: "Through Razorpay's secure checkout. We never see or store your full card number." },
 ];
 
@@ -36,49 +29,27 @@ export default function PricingPage() {
     return plan.id === "free" ? "Start a free chat" : plan.cta.label;
   };
 
+  const action = (plan: Plan) => (
+    <Button size="lg" variant={plan.highlight ? "white" : "default"} className="w-full" disabled={loading !== null || currentPlan === plan.id} onClick={() => subscribe(plan.id)}>
+      {actionLabel(plan)}
+    </Button>
+  );
+
   return (
     <PublicPage
-      title="Chat for free. Pay when you want to talk."
-      description="Every plan includes text chat, goals and a journal. Core and Pro add live voice calls and more room."
+      hero={
+        <section className="bg-peach pb-20 pt-14 text-night md:pb-28 md:pt-40">
+          <Container>
+            <div className="mb-12 grid items-end gap-x-16 gap-y-5 md:mb-16 lg:grid-cols-[1.5fr_1fr]">
+              <Heading as="h1" className="max-w-[16ch] md:text-[clamp(2.8rem,5.4vw,4.75rem)]">Chat for free. Pay when you want to talk.</Heading>
+              <p className="max-w-[42ch] text-lg leading-relaxed md:text-xl">Core and Pro add voice calls and more messages. Prices are in rupees, billed monthly.</p>
+            </div>
+            <PlanCards current={currentPlan} action={action} />
+          </Container>
+        </section>
+      }
     >
-      <Block>
-        <PlanCards
-          current={currentPlan}
-          action={(plan) => (
-            <Button
-              size="lg"
-              variant={plan.highlight ? "white" : "default"}
-              className="w-full"
-              disabled={loading !== null || currentPlan === plan.id}
-              onClick={() => subscribe(plan.id)}
-            >
-              {actionLabel(plan)}
-            </Button>
-          )}
-        />
-      </Block>
-
-      <Block className="bg-[#DCE6F8]">
-        <Heading className="max-w-[16ch]">Side by side.</Heading>
-        <div className="mt-12 overflow-x-auto">
-          <table className="w-full min-w-[34rem] text-left text-lg">
-            <thead>
-              <tr>
-                <th scope="col" className="pb-5"><span className="sr-only">What you get</span></th>
-                {PLANS.map((plan) => <th key={plan.id} scope="col" className="pb-5 font-semibold">{plan.shortName}</th>)}
-              </tr>
-            </thead>
-            <tbody>
-              {COMPARE.map((row) => (
-                <tr key={row.label} className="border-t border-hour/25">
-                  <th scope="row" className="py-5 pr-6 font-normal text-night/80">{row.label}</th>
-                  {PLANS.map((plan) => <td key={plan.id} className="py-5 pr-4 font-semibold">{row.value(plan)}</td>)}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Block>
+      <Block className="bg-[#DCE6F8]"><PlanFinder action={action} /></Block>
 
       <Block>
         <Heading className="max-w-[16ch]">Before you pay.</Heading>

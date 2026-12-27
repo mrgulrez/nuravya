@@ -1,3 +1,9 @@
 /* Long-form text: policies and terms. */
-.reading { max-width: 70ch; color: color-mix(in srgb, var(--color-night) 86%, white); line-height: 1.7; }
-.reading h2 { margin-bottom: 0.75rem; font-size: 1.5rem; font-weight: 640; color: var(--color-night); }
+.reading { max-width: 68ch; color: color-mix(in srgb, var(--color-night) 86%, white); font-size: 1.0625rem; line-height: 1.7; }
+.reading h2 { margin-bottom: 0.75rem; font-size: 1.75rem; line-height: 1.2; font-weight: 640; color: var(--color-night); }
+.reading p + p, .reading ul + p, .reading p + ul, .reading dl + p, .reading p + dl { margin-top: 1rem; }
+.reading ul { list-style: disc; padding-left: 1.4rem; }
+.reading li + li { margin-top: 0.6rem; }
+.reading dl > div { padding: 0.9rem 0; border-top: 1px solid color-mix(in srgb, var(--color-night) 15%, transparent); }
+.reading dt { font-weight: 640; color: var(--color-night); }
+.reading a { text-decoration: underline; text-underline-offset: 4px; font-weight: 600; }

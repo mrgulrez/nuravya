@@ -45,8 +45,8 @@ export function Navbar() {
         return null;
     }
 
-    // These pages open on a dark picture, so the menu is light until the page scrolls.
-    const onDark = (pathname === "/" || pathname === "/about") && !isScrolled
+    // These pages open on a dark background, so the menu is light until the page scrolls.
+    const onDark = ["/", "/about", "/security"].includes(pathname ?? "") && !isScrolled
 
     const navLinks = user
         ? [
