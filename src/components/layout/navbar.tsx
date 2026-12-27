@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { useAuth } from "@/components/auth/auth-provider"
 import { MessageSquare, Brain, BookOpen, Target, TrendingUp, User, ChevronDown, LogOut, Settings, Crown } from "lucide-react"
 import Image from "next/image"
+import { NavLinks } from "./nav-links"
 
 export function Navbar() {
     const { scrollY } = useScroll()
@@ -92,31 +93,7 @@ export function Navbar() {
                 </Link>
 
                 {/* Nav links */}
-                    <nav aria-label="Primary navigation" className="flex items-center gap-1">
-                    {navLinks.map((link) => {
-                        const isActive = pathname === link.href
-                        return (
-                            <Link
-                                key={link.href}
-                                href={link.href}
-                                className={cn(
-                                    "relative flex items-center gap-1.5 whitespace-nowrap px-2 py-2 text-sm font-medium lg:px-4 transition-colors duration-200 after:absolute after:inset-x-2 lg:after:inset-x-4 after:-bottom-[1.3rem] after:h-0.5 after:origin-left after:bg-ember after:transition-transform after:duration-300",
-                                    onDark
-                                        ? "text-white after:scale-x-0 hover:after:scale-x-100"
-                                        : isActive
-                                        ? "font-semibold text-stone-950 after:scale-x-100"
-                                        : "text-stone-600 hover:text-stone-950 after:scale-x-0 hover:after:scale-x-100"
-                                )}
-                                aria-current={isActive ? "page" : undefined}
-                            >
-                                {"icon" in link && link.icon && (
-                                    <link.icon size={15} className={isActive ? "text-amber-600" : onDark ? "text-white" : "text-stone-400"} />
-                                )}
-                                {link.label}
-                            </Link>
-                        )
-                    })}
-                </nav>
+                <NavLinks links={navLinks} pathname={pathname} onDark={onDark} />
 
                 {/* Right side */}
                 <div className="flex items-center gap-3">
@@ -209,10 +186,10 @@ export function Navbar() {
                         </div>
                     ) : (
                         <div className="flex items-center gap-2">
-                            <Button variant="ghost" size="sm" className={onDark ? "text-white hover:text-white" : "text-stone-600"} onClick={loginWithGoogle}>
+                            <Button variant="ghost" size="sm" className={cn("bg-none transition-colors", onDark ? "text-white hover:bg-white/20 hover:text-white focus-visible:ring-white" : "text-stone-600 hover:bg-[#DCE6F8]")} onClick={loginWithGoogle}>
                                 Log in
                             </Button>
-                            <Button asChild size="sm" className={onDark ? "bg-white bg-none text-stone-900 hover:bg-amber-100" : undefined}>
+                            <Button asChild size="sm" variant={onDark ? "white" : "default"}>
                                 <Link href="/chat">Start a free chat</Link>
                             </Button>
                         </div>
